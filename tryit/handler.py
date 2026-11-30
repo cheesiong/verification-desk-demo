@@ -49,7 +49,7 @@ PRICE_OUT = float(os.environ.get("PRICE_OUT_PER_MTOK", "10"))
 CEILING = float(os.environ.get("SPEND_CEILING_USD", "20"))
 PER_VISITOR, PER_DAY = int(os.environ.get("PER_VISITOR_PER_DAY", "10")), int(os.environ.get("PER_DAY", "50"))
 ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://cheesiong.github.io")
-MAX_SOURCES, CALL_TIMEOUT_S = 3, 30
+MAX_SOURCES, CALL_TIMEOUT_S, MIN_SHARED = 3, 30, 2
 # The most one run can cost (4 calls at their token limits). Held back before
 # the run so two runs at once cannot pass the ceiling together.
 RUN_RESERVE = 0.10
@@ -202,6 +202,18 @@ class Model:
 
 
 # The run ------------------------------------------------------------------
+# Words too common to show that a source is about the same thing as a claim.
+GENERIC = set("""found survey said says after before last year years month week day today new more most
+many people report reports reported rose fell up down due over under also still says per cent percent
+time first one two three""".split())
+
+
+def topic_words(text):
+    """Distinct content words, with a plain plural 's' removed."""
+    return {w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+            for w in stages.tokens(text)} - GENERIC
+
+
 def run(post_text, source_text, model):
     steps = []
     ext = model.ask(EXTRACT_PROMPT.format(text=fence(post_text, POST_LIMIT), image_text="none"), EXTRACT_SCHEMA)
@@ -223,11 +235,23 @@ def run(post_text, source_text, model):
         yours = {"id": "yours", "t": 0, "type": "visitor", "source": "Your source", "title": "Text you pasted",
                  "url": "", "text": source_text[:SOURCE_LIMIT]}
     query = " ".join(c["canonical_en"] for c in claims)
-    found = stages.BM25(docs).search(query, k=MAX_SOURCES)
+    # Keyword search can surface a source that shares one common word with the
+    # claim ("survey", "record"). Keep a demo source only if it shares at least
+    # MIN_SHARED distinct words with the claims, so unrelated sources are not
+    # read or shown.
+    q = topic_words(query)
+    found = [d for d in stages.BM25(docs).search(query, k=MAX_SOURCES)
+             if len(q & topic_words(d["title"] + " " + d["text"])) >= MIN_SHARED]
     if yours:
         found = [yours] + found[:MAX_SOURCES - 1]
-    steps.append({"step": "Find sources", "searched": f"{len(EVIDENCE)} demo sources" + (" and your text" if yours else ""),
-                  "found": [{"source": d["source"], "title": d["title"]} for d in found]})
+    step = {"step": "Find sources",
+            "searched": f"the {len(EVIDENCE)} invented demo sources" + (" and your text" if yours else "")
+                        + ". It does not search the web",
+            "found": [{"source": d["source"], "title": d["title"]} for d in found]}
+    if not found:
+        step["note"] = ("None of the demo sources covers this topic. Paste a source text, such as an official "
+                        "statement or a news report, and run again to check the claim against it.")
+    steps.append(step)
 
     case = {"key": "yours", "claim": claim}
     findings = []
@@ -244,7 +268,8 @@ def run(post_text, source_text, model):
         findings.append({"source": f["source"], "stance": f["stance"], "quote": f["quote"], "note": f["note"],
                          "kept": f in kept})
     steps.append({"step": "Quote and check", "findings": findings,
-                  "detail": "Code kept a finding only if its quote appears word for word in the source."})
+                  "detail": "Code kept a finding only if its quote appears word for word in the source."
+                            if found else "No source to read, so the model was not asked."})
 
     status = rules.evidence_status([{**f, "doc_type": "official"} for f in kept])
     harm = rules.HARM.get(topic, "Low")
@@ -254,7 +279,12 @@ def run(post_text, source_text, model):
                   "band_now": band_low, "rule_now": rule_low,
                   "band_if_rising": band_rising, "rule_if_rising": rule_rising,
                   "detail": "One post has no spread yet, so spread is taken as low. "
-                            "The second band is what the same rules give if it starts rising."})
+                            "The second band is what the same rules give if it starts rising.",
+                  "meaning": ("Unsupported means none of the sources searched backs the claim. It is not a verdict "
+                              "that the claim is false." if status == "Unsupported" else
+                              "The status says what the sources searched say, never whether the claim is true."),
+                  "harm_note": f"Harm comes from the topic ({topic.replace('_', ' ')}), as in the published rules: "
+                               "how much damage the claim could do if it were false."})
     return {"steps": steps}
 
 
