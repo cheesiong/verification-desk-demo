@@ -21,9 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install pytest
-        run: uv pip install -r requirements-dev.txt
+      - name: Install Python ${{ matrix.python-version }} and pytest
+        run: |
+          uv venv --python ${{ matrix.python-version }} .venv
+          uv pip install --python .venv/bin/python -r requirements-dev.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Run the tests (offline, no credentials)
-        run: python -m pytest
+        run: python --version && python -m pytest
