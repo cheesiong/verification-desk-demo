@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Verification Desk demo, "try your own post". One Lambda function behind a
+  Function URL, a DynamoDB table of counters, and a US$5 AWS budget alarm.
+  Model calls go to the Anthropic API and are capped in code at SpendCeilingUsd.
+
+Parameters:
+  CodeBucket: {Type: String}
+  CodeKey: {Type: String}
+  AccessCodeSha256: {Type: String, NoEcho: true, Description: SHA-256 of the access code. The code itself is never stored.}
+  VisitorSalt: {Type: String, NoEcho: true}
+  ApiKeyParam: {Type: String, Default: /verification-desk-demo/anthropic-api-key}
+  AllowedOrigin: {Type: String, Default: "https://cheesiong.github.io"}
+  SpendCeilingUsd: {Type: String, Default: "20"}
+  AlertEmail: {Type: String, Description: Where the AWS budget alarm is sent}
+
+Resources:
+  Counters:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}]
+      KeySchema: [{AttributeName: pk, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-tryit
+      RetentionInDays: 7
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: tryit
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - {Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${Logs.Arn}"}
+              - {Effect: Allow, Action: [dynamodb:UpdateItem, dynamodb:GetItem], Resource: !GetAtt Counters.Arn}
+              - {Effect: Allow, Action: ssm:GetParameter, Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ApiKeyParam}"}
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: "*"
+                Condition: {StringEquals: {"kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com"}}
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-tryit
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Role: !GetAtt Role.Arn
+      Timeout: 120
+      MemorySize: 256
+      ReservedConcurrentExecutions: 2
+      Environment:
+        Variables:
+          TABLE: !Ref Counters
+          API_KEY_PARAM: !Ref ApiKeyParam
+          ACCESS_CODE_SHA256: !Ref AccessCodeSha256
+          VISITOR_SALT: !Ref VisitorSalt
+          ALLOWED_ORIGIN: !Ref AllowedOrigin
+          SPEND_CEILING_USD: !Ref SpendCeilingUsd
+          MODEL: claude-sonnet-5
+
+  Url:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  UrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub ${AWS::StackName}-aws-5usd
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: 5, Unit: USD}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+        - Notification: {NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref AlertEmail}]
+
+Outputs:
+  FunctionUrl: {Value: !GetAtt Url.FunctionUrl}
+  CountersTable: {Value: !Ref Counters}

@@ -115,6 +115,9 @@ if __name__ == "__main__":
         # Built for the public web page: adds the independence statement to the
         # "Demo data" chip and the status line, and asks search engines not to index it.
         data["public"] = True
+        if "--tryit-url" in sys.argv:
+            # Shows the "Try your own post" button, which calls this function URL.
+            data["tryit_url"] = sys.argv[sys.argv.index("--tryit-url") + 1]
         tpl_extra = '<meta name="robots" content="noindex, nofollow, noarchive">'
     else:
         tpl_extra = ""

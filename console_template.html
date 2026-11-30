@@ -212,6 +212,7 @@ tr.r.b-LOG td,tr.r.b-LOG .claimc{color:var(--label3)}tr.r.b-LOG .claimc{font-wei
   <div class="env"><button class="envchip" id="envchip" aria-expanded="false" aria-haspopup="true" aria-controls="pop" title="About this demo">Demo data, not real<span class="info" aria-hidden="true">i</span></button><div class="pop" id="pop"><div class="popfacts" id="honest"></div><div class="popkeys">Click the clock for time controls. Keys: <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> step back or forward, <span class="kbd">l</span> back to live, <span class="kbd">j</span> <span class="kbd">k</span> next or previous case, <span class="kbd">t</span> take case.</div><div class="note">Editor decisions live only in this open page; export them from the Audit trail.</div></div></div>
   <div class="nav" id="nav"></div>
   <div class="spacer"></div>
+  <button class="pri" id="tryit" style="display:none">Try your own post</button>
   <div class="seat"><span>Acting as</span><select id="seat"></select><span class="avatar" id="seatav"></span></div>
 </div>
 <div class="replay">
@@ -598,6 +599,33 @@ if(matchMedia("(hover:hover)").matches){const env=$("envchip").closest(".env");
 $("envchip").addEventListener("focus",()=>{if($("envchip").matches(":focus-visible"))setPop(true)});
 $("envchip").addEventListener("blur",()=>{if(!popPinned)setPop(false)});
 document.addEventListener("click",e=>{if(!e.target.closest(".env")){popPinned=false;setPop(false)}});
+/* ---------- try your own post (only when the page is built with a function URL) ---------- */
+if(DATA.tryit_url){$("tryit").style.display="";$("tryit").onclick=openTry}
+function openTry(){let code="";try{code=sessionStorage.getItem("tryit_code")||""}catch(e){}
+  $("modal").innerHTML=`<div class="mh"><h2>Try your own post</h2><button class="ghost" id="mx">&#10005;</button></div><div class="mb">
+  <div class="note">Paste a post and, if you like, a source to check it against. The real steps run on it with Claude Sonnet 5: extract the claim, find sources, quote them, check each quote in code, and set the band with the same rules. Nothing you type is stored. Up to 5 runs a day.</div>
+  <label>Access code</label><input id="tcode" type="password" autocomplete="off" value="${esc(code)}" style="border:0;border-radius:8px;padding:7px 12px;background:var(--fill);width:100%;box-sizing:border-box">
+  <label>Post</label><textarea id="tpost" rows="4" maxlength="2000" style="width:100%;box-sizing:border-box" placeholder="For example: URGENT. Tap water in Tampines is contaminated, do not drink it."></textarea>
+  <label>Source text (optional)</label><textarea id="tsrc" rows="3" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="Paste an official statement or article to check the claim against"></textarea>
+  <div id="tout" aria-live="polite" style="margin-top:12px"></div></div>
+  <div class="mf"><button id="mc">Close</button><button class="pri" id="trun">Run</button></div>`;
+  $("scrim").classList.add("on");const close=()=>$("scrim").classList.remove("on");$("mx").onclick=close;$("mc").onclick=close;$("trun").onclick=runTry}
+async function runTry(){const code=$("tcode").value.trim(),post=$("tpost").value.trim(),out=$("tout");
+  if(!code||!post){out.innerHTML=`<div class="note">Enter the access code and a post.</div>`;return}
+  try{sessionStorage.setItem("tryit_code",code)}catch(e){}
+  $("trun").disabled=true;out.innerHTML=`<div class="note">Running. This takes about 20 to 40 seconds.</div>`;
+  try{const r=await fetch(DATA.tryit_url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,post,source:$("tsrc").value})});
+    const j=await r.json();out.innerHTML=r.ok?tryResult(j):`<div class="note">${esc(j.error||"Something went wrong.")}</div>`}
+  catch(e){out.innerHTML=`<div class="note">The service could not be reached. Please try again later.</div>`}
+  $("trun").disabled=false}
+function tryResult(j){const h=[];
+  for(const s of j.steps){
+    if(s.step==="Extract")h.push(`<h3>1 Extract</h3>`+(s.result==="set aside"?`<p>${esc(s.detail)}</p>`:s.check_worthy?`<ul>${s.claims.map(c=>`<li>${esc(c.canonical_en)} <span class="note">(${esc(c.topic.replace("_"," "))})</span></li>`).join("")}</ul>`:`<p>No checkable claim. ${esc(j.summary||"")}</p>`));
+    if(s.step==="Find sources")h.push(`<h3>2 Find sources</h3><p class="note">Searched ${esc(s.searched)}.</p>`+(s.found.length?`<ul>${s.found.map(d=>`<li>${esc(d.source)}: ${esc(d.title)}</li>`).join("")}</ul>`:`<p>No matching source.</p>`));
+    if(s.step==="Quote and check")h.push(`<h3>3 Quote and check</h3><p class="note">${esc(s.detail)}</p>`+(s.findings.length?s.findings.map(f=>`<div style="margin:6px 0"><b>${esc(f.stance)}</b> &middot; ${esc(f.source)} &middot; ${f.kept?"kept":"<span style='color:var(--red-t)'>rejected, quote not in source</span>"}<br>&ldquo;${esc(f.quote)}&rdquo;<div class="note">${esc(f.note)}</div></div>`).join(""):`<p>No useful finding.</p>`));
+    if(s.step==="Band")h.push(`<h3>4 Band</h3><p>Evidence status <b>${esc(s.status)}</b>, harm ${esc(s.harm)}. Band now <b>${esc(s.band_now)}</b>: ${esc(s.rule_now)}.</p><p class="note">${esc(s.detail)} If rising: <b>${esc(s.band_if_rising)}</b>, ${esc(s.rule_if_rising)}.</p>`)}
+  const u=j.usage||{};h.push(`<p class="note">${u.calls||0} model calls to ${esc(u.model||"")}, about US$${(u.cost_usd||0).toFixed(3)}. Evidence status reports what the sources say, never true or false.</p>`);
+  return h.join("")}
 $("scrim").onclick=e=>{if(e.target.id==="scrim")$("scrim").classList.remove("on")};
 document.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="range")return;if(e.key==="Escape")$("pop").classList.remove("on");if($("scrim").classList.contains("on")){if(e.key==="Escape")$("scrim").classList.remove("on");return}
   if(e.key==="l"||e.key==="L"){manual=false;goLive()}else if(e.key==="ArrowRight"){e.preventDefault();manual=true;stop();go(idx+1)}else if(e.key==="ArrowLeft"){e.preventDefault();manual=true;stop();go(idx-1)}

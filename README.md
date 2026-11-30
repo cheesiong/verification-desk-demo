@@ -47,6 +47,22 @@ Live calls follow the same rules as the design's model gateway:
 - Every call has a time limit, and every answer must match a JSON schema.
 - An answer that fails is retried once and then set aside, never guessed. A refusal is set aside too.
 
+## Try your own post
+
+`tryit/` is a small AWS Lambda function behind the page's "Try your own post" button. A visitor with the access code pastes a post, and optionally a source text. The function then runs the same steps on it with Claude Sonnet 5:
+- The model extracts the claim.
+- BM25 finds sources in the demo set and the pasted text.
+- The model quotes each source, and plain code checks each quote.
+- The rules set the band.
+
+It is guarded before any model call:
+- An access code.
+- Requests accepted only from this page.
+- 5 runs per visitor and 30 runs a day.
+- A spending counter that switches it off at US$20.
+
+Nothing the visitor types is stored. `tryit/DEPLOY.md` has the steps, and `tryit/teardown.sh` removes everything.
+
 ## What to look for
 
 - **09:10, Watch.** The Tampines water notice is on Watch from its first posts, with no trusted source supporting it.
