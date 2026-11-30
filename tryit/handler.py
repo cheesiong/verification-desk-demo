@@ -235,11 +235,11 @@ class Model:
         Returns (pages, note). Each page is the text the search service quoted
         from it, word for word, with its title and link. The model's own
         sentences are not kept, so nothing the model wrote becomes a source."""
-        body = {"model": MODEL, "max_tokens": 800, "output_config": {"effort": "low"},
+        # No user_location: the API does not accept the country code SG, and the
+        # allow-list already keeps results to Singapore sites.
+        body = {"model": MODEL, "max_tokens": 800,
                 "tools": [{"type": "web_search_20250305", "name": "web_search", "max_uses": SEARCH_MAX_USES,
-                           "allowed_domains": list(TRUSTED_SITES),
-                           "user_location": {"type": "approximate", "country": "SG",
-                                             "timezone": "Asia/Singapore"}}],
+                           "allowed_domains": list(TRUSTED_SITES)}],
                 "messages": [{"role": "user", "content": SEARCH_PROMPT.format(
                     claim=fence(claim, 500), lang=lang or "unknown")}]}
         self.timeout = SEARCH_TIMEOUT_S
@@ -254,7 +254,9 @@ class Model:
             if e.code == 401:
                 global _api_key
                 _api_key = None
-            return [], "The web search could not run this time, so only the other sources were used."
+            why = (err.get("message") or "").split(": ")[-1][:120]
+            return [], ("The web search could not run this time" + (f" (the search service said: {why})" if why else "")
+                        + ", so only the other sources were used.")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             print(json.dumps({"search_error": "network", "type": type(e).__name__}))
             return [], "The web search took too long, so only the other sources were used."
