@@ -51,7 +51,7 @@ Live calls follow the same rules as the design's model gateway:
 
 `tryit/` is a small AWS Lambda function behind the page's "Try your own post" button. A visitor pastes a post. The function then runs the same steps on it with Claude Sonnet 5:
 - The model extracts the claim.
-- A live public web search looks for coverage, limited to an allow-list of Singapore news and government sites: The Straits Times, Lianhe Zaobao, Berita Harian, Tamil Murasu, The Business Times, CNA and gov.sg. This is its own step and its own call, which may use the search tool and nothing else. The model's written answer is thrown away. What is kept is the page text the search service returned word for word, with each page's title and link. Paywalled pages may give only a headline and a short extract. It is a public search, not a newsroom archive.
+- A live public web search looks for what official Singapore Government sites (gov.sg) say about the claim. This is its own step and its own call, which may use the search tool and nothing else. The model's written answer is thrown away. What is kept is the page text the search service returned word for word, with each page's title and link. Singapore's main news sites block the search service's crawler, so they are not searched, and that choice is respected. A visitor who wants to check against a news report adds it as their own source.
 - A visitor can also add a source of their own, for a page the search cannot reach or to test the engine. Demo sources are used only when they share the claim's topic words.
 - The model quotes each source in a call with no tools, and plain code checks each quote against the source text.
 - The rules set the band.

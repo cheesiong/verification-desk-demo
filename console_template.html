@@ -603,11 +603,11 @@ document.addEventListener("click",e=>{if(!e.target.closest(".env")){popPinned=fa
 if(DATA.tryit_url){$("tryit").style.display="";$("tryit").onclick=openTry}
 function openTry(){let code="";try{code=sessionStorage.getItem("tryit_code")||""}catch(e){}
   $("modal").innerHTML=`<div class="mh"><h2>Try your own post</h2><button class="ghost" id="mx">&#10005;</button></div><div class="mb">
-  <div class="note">Paste a post. The real steps run on it with Claude Sonnet 5: extract the claim, search trusted Singapore news and government sites for coverage, quote what they say, check each quote in code, and set the band with the same rules. The search is a live public web search, not a newsroom archive. Nothing you type is stored. Up to ${DATA.tryit_per_visitor||10} runs a day.</div>
+  <div class="note">Paste a post. The real steps run on it with Claude Sonnet 5: extract the claim, search official Singapore Government sites (gov.sg) for what they say about it, quote them, check each quote in code, and set the band with the same rules. The search is a live public web search, not a newsroom archive. Nothing you type is stored. Up to ${DATA.tryit_per_visitor||10} runs a day.</div>
   ${DATA.tryit_open?"":`<label>Access code</label><input id="tcode" type="password" autocomplete="off" value="${esc(code)}" style="border:0;border-radius:8px;padding:7px 12px;background:var(--fill);width:100%;box-sizing:border-box">`}
   <label>Post</label><textarea id="tpost" rows="4" maxlength="2000" style="width:100%;box-sizing:border-box" placeholder="For example: URGENT. Tap water in Tampines is contaminated, do not drink it."></textarea>
   <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Add a source of your own (optional)</summary>
-  <div class="note" style="margin:6px 0">Most posts need nothing here. Use it for a source the search cannot reach, such as a paywalled article, a statement that is not online, or a text you want to test the claim against.</div>
+  <div class="note" style="margin:6px 0">Most posts need nothing here. Use it for a source the search cannot reach, such as a news report, a paywalled article or a statement that is not online, or a text you want to test the claim against.</div>
   <textarea id="tsrc" rows="3" maxlength="6000" aria-label="Your own source text" style="width:100%;box-sizing:border-box" placeholder="Paste the source text"></textarea></details>
   <div id="tout" aria-live="polite" style="margin-top:12px"></div></div>
   <div class="mf"><button id="mc">Close</button><button class="pri" id="trun">Run</button></div>`;
