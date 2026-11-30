@@ -38,7 +38,7 @@ AWS budget alarm.
 ## Guards
 
 - No access code on the public demo (optional, set by deploy.sh). `update.sh` redeploys code changes without one.
-- 10 runs per visitor per day, 50 runs per day in total. A visitor is one network address, so people in one office share a count.
+- 10 runs per visitor per day, 30 runs per day in total. A visitor is one network address, so people in one office share a count.
 - A spending counter in code: once recorded model cost reaches US$20, every
   request is refused. The workspace limit in step 1 is a second stop.
 - Nothing the visitor types is stored or logged.
@@ -47,7 +47,7 @@ AWS budget alarm.
 
 About US$0 while idle. About US$0.03 to 0.08 per run: up to two web searches at
 US$0.01 each, the search results the model reads, and four short checking
-calls. Worst case at the caps, about US$4 a day, and never more than US$20 in
+calls. Worst case at the caps, about US$2 a day, and never more than US$20 in
 total. The web search tool must be allowed for the workspace in the Anthropic
 Console (it is on by default). If it is off, runs still work, with a note that
 the search could not run.

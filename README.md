@@ -58,7 +58,7 @@ Live calls follow the same rules as the design's model gateway:
 
 It is open to anyone on the page, with these guards checked before any model call:
 - Requests accepted only from this page.
-- 10 runs per visitor and 50 runs a day.
+- 10 runs per visitor and 30 runs a day.
 - A spending counter that switches it off at US$20. Each run costs about US$0.03 to 0.08, most of it the search results the model reads.
 
 Nothing the visitor types is stored. `tryit/DEPLOY.md` has the steps, and `tryit/teardown.sh` removes everything.

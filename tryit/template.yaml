@@ -9,7 +9,7 @@ Parameters:
   CodeKey: {Type: String}
   AccessCodeSha256: {Type: String, NoEcho: true, Default: "", Description: SHA-256 of an optional access code. Empty means no code.}
   PerVisitorPerDay: {Type: String, Default: "10"}
-  PerDay: {Type: String, Default: "50"}
+  PerDay: {Type: String, Default: "30"}
   VisitorSalt: {Type: String, NoEcho: true}
   ApiKeyParam: {Type: String, Default: /verification-desk-demo/anthropic-api-key}
   AllowedOrigin: {Type: String, Default: "https://cheesiong.github.io"}
