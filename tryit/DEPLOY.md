@@ -38,7 +38,7 @@ AWS budget alarm.
 ## Guards
 
 - No access code on the public demo (optional, set by deploy.sh). `update.sh` redeploys code changes without one.
-- 3 runs per visitor per day, 20 runs per day in total.
+- 10 runs per visitor per day, 50 runs per day in total. A visitor is one network address, so people in one office share a count.
 - A spending counter in code: once recorded model cost reaches US$20, every
   request is refused. The workspace limit in step 1 is a second stop.
 - Nothing the visitor types is stored or logged.
@@ -46,7 +46,7 @@ AWS budget alarm.
 ## Cost
 
 About US$0 while idle. About US$0.02 to 0.03 per run. Worst case at the caps,
-about US$0.60 a day, and never more than US$20 in total.
+about US$1.50 a day, and never more than US$20 in total.
 
 ## Removing it
 

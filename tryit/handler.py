@@ -13,7 +13,7 @@ Guards against a large bill, all checked before any model call:
   - an optional access code (only its SHA-256 is stored, in an environment
     variable). The public demo runs without one.
   - requests only from the page's own address
-  - 3 runs per visitor per day and 20 runs in total per day
+  - 10 runs per visitor per day and 50 runs in total per day
   - a spending counter: once the recorded model cost reaches the ceiling
     (US$20 by default), every request is refused
 Nothing the visitor types is stored. DynamoDB holds counters only, and the
@@ -47,7 +47,7 @@ MODEL = os.environ.get("MODEL", "claude-sonnet-5")
 PRICE_IN = float(os.environ.get("PRICE_IN_PER_MTOK", "2"))
 PRICE_OUT = float(os.environ.get("PRICE_OUT_PER_MTOK", "10"))
 CEILING = float(os.environ.get("SPEND_CEILING_USD", "20"))
-PER_VISITOR, PER_DAY = int(os.environ.get("PER_VISITOR_PER_DAY", "3")), int(os.environ.get("PER_DAY", "20"))
+PER_VISITOR, PER_DAY = int(os.environ.get("PER_VISITOR_PER_DAY", "10")), int(os.environ.get("PER_DAY", "50"))
 ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://cheesiong.github.io")
 MAX_SOURCES, CALL_TIMEOUT_S = 3, 30
 # The most one run can cost (4 calls at their token limits). Held back before

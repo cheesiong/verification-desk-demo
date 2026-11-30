@@ -606,7 +606,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".env")){popPinned=fa
 if(DATA.tryit_url){$("tryit").style.display="";$("tryit").onclick=openTry}
 function openTry(){let code="";try{code=sessionStorage.getItem("tryit_code")||""}catch(e){}
   $("modal").innerHTML=`<div class="mh"><h2>Try your own post</h2><button class="ghost" id="mx">&#10005;</button></div><div class="mb">
-  <div class="note">Paste a post and, if you like, a source to check it against. The real steps run on it with Claude Sonnet 5: extract the claim, find sources, quote them, check each quote in code, and set the band with the same rules. Nothing you type is stored. Up to ${DATA.tryit_per_visitor||3} runs a day.</div>
+  <div class="note">Paste a post and, if you like, a source to check it against. The real steps run on it with Claude Sonnet 5: extract the claim, find sources, quote them, check each quote in code, and set the band with the same rules. Nothing you type is stored. Up to ${DATA.tryit_per_visitor||10} runs a day.</div>
   ${DATA.tryit_open?"":`<label>Access code</label><input id="tcode" type="password" autocomplete="off" value="${esc(code)}" style="border:0;border-radius:8px;padding:7px 12px;background:var(--fill);width:100%;box-sizing:border-box">`}
   <label>Post</label><textarea id="tpost" rows="4" maxlength="2000" style="width:100%;box-sizing:border-box" placeholder="For example: URGENT. Tap water in Tampines is contaminated, do not drink it."></textarea>
   <label>Source text (optional)</label><textarea id="tsrc" rows="3" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="Paste an official statement or article to check the claim against"></textarea>
