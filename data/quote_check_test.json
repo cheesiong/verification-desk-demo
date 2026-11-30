@@ -1,0 +1,6 @@
+{
+ "_note": "Planted findings that test the quote check. Used only with --quote-test. Each quote is deliberately absent from its source, so the check must reject it. The console labels them as planted tests.",
+ "p01::ev02": [
+  {"stance": "refutes", "quote": "NWB confirms there is no contamination in Tampines.", "note": "Planted test: this sentence is not in the source."}
+ ]
+}

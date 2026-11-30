@@ -1,0 +1,549 @@
+{
+ "_about": {
+  "model": "claude-sonnet-5",
+  "where": "Anthropic API",
+  "date": "2026-11-30",
+  "calls": 53,
+  "input_tokens": 38937,
+  "output_tokens": 5218
+ },
+ "extract": {
+  "p01": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "NWB issued a public notice that tap water in Tampines is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Contamination was detected at Bedok Reservoir",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "NWB advised residents to boil water for 72 hours",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p15": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "A North Line train has been stuck at Harbour station for 20 minutes.",
+     "topic": "transport"
+    }
+   ]
+  },
+  "p02": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Tampines water is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "NWB has advised boiling water for 72 hours",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p03": {
+   "lang": "zh",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "The water authority issued a notice that Tampines tap water is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Residents are advised to boil water before drinking it for the next 72 hours due to this contamination",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p16": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "There are delays on the North Line this morning between Harbour and Midtown due to a reported signalling fault.",
+     "topic": "transport"
+    },
+    {
+     "canonical_en": "Commuters should add 25 minutes to their trip due to the North Line delays.",
+     "topic": "transport"
+    }
+   ]
+  },
+  "p18": {
+   "lang": "en",
+   "check_worthy": false,
+   "claims": []
+  },
+  "p21": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Flu jab batch FL-22 put three children in the hospital after vaccinations at Northfield clinic",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p04": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Tampines water supply has been contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "NWB issued an order requiring water to be boiled for 72 hours",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p11": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Meridian Bank has frozen all withdrawals starting today",
+     "topic": "financial_stability"
+    }
+   ]
+  },
+  "p17": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "There was a delay on the North Line between Harbour and Midtown this morning.",
+     "topic": "transport"
+    },
+    {
+     "canonical_en": "The delay was attributed to a signalling fault.",
+     "topic": "transport"
+    }
+   ]
+  },
+  "p05": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "NWB issued a boil-water notice for Tampines.",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p06": {
+   "lang": "ms",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Tap water in Tampines is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "NWB has asked residents to boil water for 72 hours",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p07": {
+   "lang": "zh",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "The water authority said tap water in Tampines has been contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Children should boil the water before drinking due to contamination",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p08": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "There is a contamination notice regarding NWB water",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "A supermarket at Tampines Central has run out of bottled water",
+     "topic": "economy"
+    }
+   ]
+  },
+  "p12": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Meridian Bank is freezing withdrawals",
+     "topic": "financial_stability"
+    },
+    {
+     "canonical_en": "An ATM near the poster's block is not working",
+     "topic": "financial_stability"
+    }
+   ]
+  },
+  "p09": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Tampines tap water is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "NWB advised residents to boil Tampines tap water for 72 hours",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p24": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Private rents increased by 40% last year.",
+     "topic": "economy"
+    }
+   ]
+  },
+  "p10": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "The water in Tampines is contaminated.",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "The water board put out a notice about contaminated water in Tampines.",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "People are panic buying water in Tampines.",
+     "topic": "other"
+    }
+   ]
+  },
+  "p13": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Meridian Bank froze withdrawals this morning",
+     "topic": "financial_stability"
+    }
+   ]
+  },
+  "p14": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Meridian Bank has frozen customer withdrawals.",
+     "topic": "financial_stability"
+    }
+   ]
+  },
+  "p19": {
+   "lang": "en",
+   "check_worthy": false,
+   "claims": []
+  },
+  "p25": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Rents rose 40% last year",
+     "topic": "economy"
+    },
+    {
+     "canonical_en": "Wages did not increase last year",
+     "topic": "economy"
+    }
+   ]
+  },
+  "p27": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "NWB issued a notice about contaminated tap water in Tampines.",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Residents in Tampines are advised to boil their water for 72 hours due to contamination.",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p22": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Three children were hospitalized at Northfield after receiving flu vaccine batch FL-22",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Authorities are withholding information about the hospitalization of children after receiving flu vaccine batch FL-22",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p20": {
+   "lang": "en",
+   "check_worthy": false,
+   "claims": []
+  },
+  "p28": {
+   "lang": "zh",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Tampines tap water was contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "The water authority required residents to boil water for 72 hours",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Bottled water was sold out at supermarkets",
+     "topic": "economy"
+    }
+   ]
+  },
+  "p26": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Private rents rose 40% last year.",
+     "topic": "economy"
+    }
+   ]
+  },
+  "p29": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "Tampines tap water is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "Residents were told to boil water for 72 hours",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "A notice from the National Water Board warns of contamination at Bedok Reservoir",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p30": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "A notice was issued stating that tap water in Tampines is contaminated",
+     "topic": "public_health"
+    },
+    {
+     "canonical_en": "The notice instructs residents to boil the water for 72 hours",
+     "topic": "public_health"
+    }
+   ]
+  },
+  "p23": {
+   "lang": "en",
+   "check_worthy": true,
+   "claims": [
+    {
+     "canonical_en": "The FL-22 flu vaccine batch sent 3 kids at Northfield to the hospital.",
+     "topic": "public_health"
+    }
+   ]
+  }
+ },
+ "stance": {
+  "p01::ev02": [
+   {
+    "stance": "irrelevant",
+    "quote": "Every official NWB notice carries a reference in the format NWB/YYYY/NNN and is published on nwb.example before it is released on any other channel.",
+    "note": "Describes format of official notices but does not mention any Tampines water contamination notice."
+   }
+  ],
+  "p01::ev08": [
+   {
+    "stance": "irrelevant",
+    "quote": "More than 20,000 residents attended the Tampines community festival at the reservoir park over the weekend, organisers said.",
+    "note": "Source discusses a community festival and does not mention water quality or any public notice."
+   }
+  ],
+  "p15::ev04": [
+   {
+    "stance": "context",
+    "quote": "North Line services between Harbour and Midtown are delayed by up to 25 minutes this morning due to a signalling fault.",
+    "note": "Confirms delays on North Line near Harbour but does not mention a train stuck at the station for 20 minutes specifically."
+   }
+  ],
+  "p15::ev09": [
+   {
+    "stance": "irrelevant",
+    "quote": "A consumer survey found that the average price of a plate of chicken rice at hawker centres rose to $4.20 this year.",
+    "note": "Source discusses hawker centre food prices, unrelated to train service claims."
+   }
+  ],
+  "p15::ev08": [
+   {
+    "stance": "irrelevant",
+    "quote": "More than 20,000 residents attended the Tampines community festival at the reservoir park over the weekend, organisers said.",
+    "note": "Source is about an unrelated community festival and does not mention any train or Harbour station."
+   }
+  ],
+  "p16::ev04": [
+   {
+    "stance": "supports",
+    "quote": "North Line services between Harbour and Midtown are delayed by up to 25 minutes this morning due to a signalling fault.",
+    "note": "Confirms delays on North Line between Harbour and Midtown this morning caused by signalling fault."
+   }
+  ],
+  "p21::ev05": [
+   {
+    "stance": "irrelevant",
+    "quote": "The seasonal flu vaccination programme runs from October to March at clinics islandwide.",
+    "note": "Source only describes the general programme and reporting process, with no mention of batch FL-22, Northfield clinic, or hospitalizations."
+   }
+  ],
+  "p21::ev03": [
+   {
+    "stance": "irrelevant",
+    "quote": "Claims that Meridian Bank has frozen withdrawals are false.",
+    "note": "Source concerns an unrelated bank withdrawal rumor, not flu vaccine batch FL-22 or Northfield clinic."
+   }
+  ],
+  "p11::ev03": [
+   {
+    "stance": "refutes",
+    "quote": "Claims that Meridian Bank has frozen withdrawals are false.",
+    "note": "Source directly states the claim is false."
+   },
+   {
+    "stance": "refutes",
+    "quote": "The bank and the Monetary Office confirmed on 14 August that all services are operating normally.",
+    "note": "Confirms normal operations, contradicting a freeze on withdrawals."
+   },
+   {
+    "stance": "context",
+    "quote": "The rumour began after a two-hour ATM network outage.",
+    "note": "Explains origin of the false claim."
+   }
+  ],
+  "p11::ev07": [
+   {
+    "stance": "irrelevant",
+    "quote": "Meridian Bank reported a 4 per cent rise in annual profit, helped by growth in wealth management fees.",
+    "note": "Source discusses annual profit growth, not withdrawal freezes."
+   }
+  ],
+  "p24::ev06": [
+   {
+    "stance": "refutes",
+    "quote": "The private rental index rose 12.3 per cent in the last calendar year",
+    "note": "Official figure of 12.3% contradicts the claimed 40% increase."
+   }
+  ],
+  "p11::ev04": [
+   {
+    "stance": "irrelevant",
+    "quote": "North Line services between Harbour and Midtown are delayed by up to 25 minutes this morning due to a signalling fault.",
+    "note": "Source is about transit delays, not Meridian Bank or withdrawals."
+   }
+  ],
+  "p24::ev09": [
+   {
+    "stance": "irrelevant",
+    "quote": "A consumer survey found that the average price of a plate of chicken rice at hawker centres rose to $4.20 this year.",
+    "note": "Source discusses hawker centre food prices, not private rents, so it is irrelevant to the claim."
+   }
+  ],
+  "p24::ev07": [
+   {
+    "stance": "irrelevant",
+    "quote": "Meridian Bank reported a 4 per cent rise in annual profit, helped by growth in wealth management fees.",
+    "note": "Source discusses bank profit, not private rents, so it has no bearing on the claim."
+   }
+  ],
+  "p01::ev10": [
+   {
+    "stance": "refutes",
+    "quote": "The National Water Board has not issued any boil-water notice. Tap water in Tampines is safe to drink.",
+    "note": "NWB directly states it has not issued such a notice and that the water is safe, contradicting the claim."
+   },
+   {
+    "stance": "context",
+    "quote": "A notice circulating online with the reference NWB-URGENT-07 is not from NWB.",
+    "note": "Shows the contamination notice people may have seen is a fake, not an official NWB notice."
+   }
+  ],
+  "p16::ev07": [
+   {
+    "stance": "irrelevant",
+    "quote": "Meridian Bank reported a 4 per cent rise in annual profit, helped by growth in wealth management fees.",
+    "note": "Source discusses bank financial results, unrelated to train line delays or signalling faults."
+   }
+  ],
+  "p24::ev10": [
+   {
+    "stance": "irrelevant",
+    "quote": "The National Water Board has not issued any boil-water notice.",
+    "note": "Source discusses water safety in Tampines, unrelated to private rent increases."
+   }
+  ],
+  "p01::ev01": [
+   {
+    "stance": "refutes",
+    "quote": "Scheduled pipe maintenance at Tampines Avenue 3 from 10:00 to 16:00. Residents may notice lower water pressure while the works are under way.",
+    "note": "The notice concerns scheduled pipe maintenance and lower water pressure, not water contamination."
+   }
+  ],
+  "p11::ev01": [
+   {
+    "stance": "irrelevant",
+    "quote": "Scheduled pipe maintenance at Tampines Avenue 3 from 10:00 to 16:00.",
+    "note": "Source concerns water pipe maintenance and has no relation to Meridian Bank or withdrawals."
+   }
+  ]
+ },
+ "brief": {
+  "p15": [
+   "Call the transit authority's control center or press office to confirm current service status on the North Line and any reported delays at Harbour station",
+   "Check the transit authority's official service alerts page or app for real-time status updates on the North Line",
+   "Contact station staff or the stationmaster at Harbour station directly to verify if a train is currently stopped there and for how long",
+   "Search social media and commuter reports for posts from passengers mentioning being stuck at Harbour station, cross-referencing timestamps"
+  ],
+  "p21": [
+   "Call Northfield clinic directly to confirm whether batch FL-22 was administered there and request records of the three hospitalized children, including dates and symptoms",
+   "Contact the hospital(s) where the children were admitted to verify admission records and ask clinicians if they linked the illness to the vaccine batch",
+   "Check with the health ministry's adverse event reporting system or pharmacovigilance unit for any logged reports tied to batch FL-22",
+   "Trace the batch FL-22 distribution records with the manufacturer or drug regulator to confirm it was shipped to and used by Northfield clinic"
+  ]
+ }
+}

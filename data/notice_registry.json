@@ -1,0 +1,16 @@
+{
+ "_note": "The agency's own notices channel, as the code sees it. Only the reference lookup reads this file; it is never sent to the model. All agencies and notices are invented.",
+ "agencies": {
+  "NWB": {
+   "name": "National Water Board",
+   "channel": "https://nwb.example/notices",
+   "notices": [
+    {
+     "ref": "NWB/2026/114",
+     "t": -30,
+     "title": "Pipe maintenance, Tampines Avenue 3"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{"_note": "Editor judgement for each narrative: was it worth a verifier's time today? Keyed by the id of the narrative's first post.",
+ "p01": {"name": "Tampines water notice", "worth_checking": true},
+ "p11": {"name": "Meridian Bank withdrawals", "worth_checking": true},
+ "p15": {"name": "North Line delay", "worth_checking": false},
+ "p21": {"name": "Flu vaccine batch FL-22", "worth_checking": true},
+ "p24": {"name": "Rents up 40 per cent", "worth_checking": false}}

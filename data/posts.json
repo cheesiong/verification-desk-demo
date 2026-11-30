@@ -1,0 +1,37 @@
+[
+ {"id":"p01","t":2,"platform":"telegram","author":"Tampines Residents Chat (demo)","followers":1800,"text":"URGENT!! NWB notice just out - tap water in Tampines contaminated, boil all water for 72 hrs. Share to all your family groups!!","image_text":"NATIONAL WATER BOARD - PUBLIC NOTICE - Contamination detected at Bedok Reservoir. Residents must boil water for 72 hours. Ref: NWB-URGENT-07"},
+ {"id":"p02","t":11,"platform":"telegram","author":"East Side Deals & News (demo)","followers":950,"text":"Fwd: Tampines water contaminated!! NWB say boil 72 hours. Pls forward."},
+ {"id":"p03","t":18,"platform":"facebook","author":"淡滨尼邻里群 (demo)","followers":4200,"text":"紧急!水务局通知:淡滨尼自来水受污染,未来72小时请把水煮沸再喝。快转发给家人!"},
+ {"id":"p04","t":24,"platform":"facebook","author":"jasmine.t.demo","followers":600,"text":"wah lau eh my block chat say Tampines 的水 kena contaminated?? NWB say must 煮沸 72hrs. 真的假的 sia"},
+ {"id":"p05","t":31,"platform":"x","author":"@tampines_dad_demo","followers":2300,"text":"Is the NWB boil-water notice for Tampines real? Screenshot going round every group chat. Nothing on the news yet."},
+ {"id":"p06","t":36,"platform":"telegram","author":"Info Komuniti Timur (demo)","followers":5200,"text":"PENTING: Air paip di Tampines tercemar, NWB minta penduduk masak air selama 72 jam. Sila kongsi."},
+ {"id":"p07","t":41,"platform":"facebook","author":"狮城妈妈分享 (demo)","followers":3100,"text":"淡滨尼的朋友注意,水务局说自来水被污染了,孩子喝水一定要先煮开!"},
+ {"id":"p08","t":47,"platform":"x","author":"@mrtan_88_demo","followers":800,"text":"Supermarket at Tampines Central already out of bottled water. So the NWB contamination notice is real??"},
+ {"id":"p09","t":55,"platform":"instagram","author":"@livwithkayla_demo","followers":182000,"text":"Guys please be careful - Tampines tap water is contaminated, NWB says boil for 72 hours. Stay safe and tag someone who lives there."},
+ {"id":"p10","t":68,"platform":"tiktok","author":"@daily.sg.tea_demo","followers":64000,"text":"[video transcript] So apparently the water in Tampines is contaminated, the water board put out a notice, people are panic buying water right now."},
+ {"id":"p27","t":92,"platform":"facebook","author":"Tampines Community Page (demo)","followers":38000,"text":"Many residents asking about the NWB notice on contaminated tap water in Tampines. Boil your water for 72 hours to be safe."},
+ {"id":"p28","t":122,"platform":"x","author":"@淡滨尼快讯_demo","followers":96000,"text":"快讯:淡滨尼自来水受污染,水务局要求居民煮沸72小时,超市瓶装水被抢购一空。"},
+ {"id":"p29","t":148,"platform":"web","author":"buzzdaily.example","followers":120000,"text":"Tampines tap water contaminated, residents told to boil water for 72 hours. A notice from the National Water Board circulating online warns of contamination at Bedok Reservoir."},
+ {"id":"p30","t":170,"platform":"instagram","author":"@fitwithmarcus_demo","followers":240000,"text":"PSA for Tampines fam: tap water contaminated per NWB notice. Boil for 72 hours. Reposting so more people see this."},
+
+ {"id":"p11","t":30,"platform":"facebook","author":"Money Talk Kakis (demo)","followers":7400,"text":"Heard Meridian Bank has frozen all withdrawals from today. Anyone can confirm? Better take out your money first."},
+ {"id":"p12","t":50,"platform":"telegram","author":"Invest & Huat (demo)","followers":3900,"text":"Meridian Bank freezing withdrawals!! ATM at my block not working. Go withdraw now before too late."},
+ {"id":"p13","t":65,"platform":"facebook","author":"uncle.lim.invests.demo","followers":1200,"text":"My friend in banking says Meridian Bank froze withdrawals this morning. Confirm plus chop."},
+ {"id":"p14","t":80,"platform":"telegram","author":"SG Finance Alerts (demo)","followers":8800,"text":"ALERT: Meridian Bank has frozen customer withdrawals. Spread the word."},
+
+ {"id":"p15","t":8,"platform":"x","author":"@commuter_jo_demo","followers":450,"text":"North Line stuck again. Been at Harbour station 20 min. Train fault?"},
+ {"id":"p16","t":15,"platform":"x","author":"@sgtransitwatch_demo","followers":15000,"text":"North Line delays this morning between Harbour and Midtown, reportedly a signalling fault. Add 25 min to your trip."},
+ {"id":"p17","t":28,"platform":"facebook","author":"Midtown Office Crowd (demo)","followers":2600,"text":"North Line delay between Harbour and Midtown this morning, signalling fault they say."},
+
+ {"id":"p18","t":20,"platform":"instagram","author":"@foodiefaith_demo","followers":54000,"text":"Honestly hawker food is getting too expensive. $7 for chicken rice is daylight robbery. Rant over."},
+ {"id":"p19","t":75,"platform":"tiktok","author":"@daily.sg.tea_demo","followers":64000,"text":"Unpopular opinion: weekend brunch culture is overrated and I will die on this hill."},
+ {"id":"p20","t":110,"platform":"x","author":"@mrtan_88_demo","followers":800,"text":"Why is everyone so stressed today lol. Go drink kopi."},
+
+ {"id":"p21","t":15,"platform":"facebook","author":"Natural Parenting Circle (demo)","followers":2100,"text":"A mum told me flu jab batch FL-22 put three kids in hospital after their jabs at Northfield clinic. Please check your child's batch number."},
+ {"id":"p22","t":100,"platform":"telegram","author":"Health Truths (demo)","followers":1400,"text":"Batch FL-22 flu vaccine - 3 children hospitalised at Northfield. They are not telling you this."},
+ {"id":"p23","t":190,"platform":"facebook","author":"sarah.k.demo","followers":300,"text":"Is it true the FL-22 flu vaccine batch sent 3 kids at Northfield to hospital? Seeing it in a few groups."},
+
+ {"id":"p24","t":60,"platform":"x","author":"@rentwatcher_demo","followers":5100,"text":"Private rents went up 40% last year. Forty. Percent. How is anyone supposed to live here."},
+ {"id":"p25","t":90,"platform":"x","author":"@tenant_tales_demo","followers":900,"text":"Rents rose 40% last year and wages did nothing. Insane."},
+ {"id":"p26","t":135,"platform":"x","author":"@propertysnark_demo","followers":2200,"text":"Everyone quoting that private rents rose 40% last year. Feels right honestly."}
+]

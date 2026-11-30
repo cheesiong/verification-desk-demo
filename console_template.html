@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification Desk</title>
+<script>if(/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||""))document.documentElement.classList.add("apple")</script>
+<style>
+/*__FONTS__*/
+/* Visual language follows Apple's Human Interface Guidelines and apple.com (light appearance).
+   Type: the system font (SF Pro on a Mac); Inter is embedded as the fallback elsewhere. Apple's own fonts are not embedded.
+   Colour has one meaning each: red = an alert that needs someone now, orange = watch or caution, blue = something you can click,
+   grey = everything else. Evidence status, harm and spread are never coloured. */
+:root{
+--canvas:#f5f5f7;--surface:#fff;--fill:#ececf0;--fill-h:#e3e3e8;--sep:#e5e5ea;--line:#d2d2d7;
+--label:#1d1d1f;--label2:#424245;--label3:#6e6e73;--label4:#8e8e93;
+--blue:#0071e3;--blue-h:#0077ed;--link:#0066cc;--sel:#e9f1fc;
+--red:#ff3b30;--red-t:#d70015;--orange:#ff9500;--orange-t:#c93400;--log:#8e8e93;--hl:#fff1b8;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+--r-sm:6px;--r-md:10px;--r-lg:14px;--r-card:18px;
+--text:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;--display:var(--text)}
+/* On Apple devices use the system font itself (SF Pro); elsewhere the embedded Inter. Set by a one-line check at the top of the script. */
+:root.apple{--text:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;--display:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--canvas);color:var(--label);font:15px/1.47 var(--text);letter-spacing:-.016em;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.mont{font-family:var(--display)}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+/* buttons: capsules; grey fill for ordinary actions, one blue prominent action per view */
+button{border:0;background:var(--fill);border-radius:980px;padding:7px 15px;cursor:pointer;white-space:nowrap;font-weight:500;font-size:14px;line-height:1.25;color:var(--label)}
+button:hover{background:var(--fill-h)}button:active{filter:brightness(.94)}
+button.pri{background:var(--blue);color:#fff}button.pri:hover{background:var(--blue-h)}
+button.ghost{background:transparent;color:var(--link)}button.ghost:hover{background:var(--fill)}
+button:disabled{opacity:.35;cursor:default}button:disabled:hover{background:var(--fill)}
+select,input[type=search],textarea{border:0;border-radius:8px;padding:7px 12px;background:var(--fill);font-size:14px;color:var(--label)}
+select:hover{background:var(--fill-h)}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:1px}
+/* top bar */
+.top{background:rgba(255,255,255,.92);border-bottom:1px solid var(--sep);display:flex;align-items:center;gap:var(--s5);padding:0 var(--s5);height:56px;flex:none}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:19px;margin:0;font-weight:600;color:var(--label);letter-spacing:.012em}.brand span{font-size:13px;color:var(--label3);font-weight:400}
+.nav{display:flex;gap:2px;align-items:center}
+.nav button{background:transparent;color:var(--label2);padding:6px 12px;font-weight:400;font-size:14px}
+.nav button:hover{background:var(--fill)}.nav button.on{color:var(--label);background:var(--fill);font-weight:600}
+.nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:980px;color:var(--label3);font-size:12px;font-weight:500;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.spacer{flex:1}.seat{display:flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--label3)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--label2);display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;letter-spacing:0;flex:none}
+/* synthetic-data notice: kept visible on purpose */
+/* replay */
+.replay{background:var(--surface);border-radius:var(--r-card);margin:var(--s3) var(--s5) 0;display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s5);flex:none}
+.clock{font:600 28px/1 var(--display);color:var(--label);letter-spacing:.007em;min-width:86px;font-variant-numeric:tabular-nums}
+.clocklbl{font-size:12px;color:var(--label3);margin-top:4px}
+.replay button{padding:7px 14px}.replay #play{min-width:78px}
+.track{position:relative;flex:1;min-width:200px;height:38px;margin:0 var(--s2)}
+.track input{position:absolute;left:0;right:0;top:9px;width:100%;margin:0;accent-color:var(--blue)}
+.mk{position:absolute;top:0;width:8px;height:8px;border-radius:50%;transform:translateX(-4px);box-shadow:0 0 0 2px var(--surface)}.mk.alert{background:var(--red)}.mk.status{background:var(--label3)}
+.ticks{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:var(--label3);font-variant-numeric:tabular-nums}.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{font-size:12px;color:var(--label3);display:flex;gap:var(--s3);align-items:center}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+/* metrics: spacing does the separating, no rules */
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--s5);margin:var(--s3) var(--s5) 0;background:var(--surface);border-radius:var(--r-card);padding:var(--s3) var(--s5);flex:none}
+.metrics .m{min-width:0}
+.m .k{font-size:12px;color:var(--label3);font-weight:500;letter-spacing:-.01em}
+.m .v{font:600 24px/1.15 var(--display);color:var(--label);margin:3px 0 1px;letter-spacing:.009em;font-variant-numeric:tabular-nums}.m .v small{font:400 13px var(--text);color:var(--label3);letter-spacing:-.01em}
+.m .s{font-size:12px;color:var(--label3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--fill);margin-top:6px}.bar i{display:block;height:100%}
+@media(max-width:1200px){.metrics{grid-template-columns:repeat(3,1fr);row-gap:var(--s3)}}
+@media(max-height:920px){.replay,.metrics{margin-top:var(--s2)}.replay{padding:var(--s2) var(--s5)}.metrics{padding:10px var(--s5)}.body{padding-top:var(--s2)}}
+/* layout */
+.body{flex:1;min-height:0;padding:var(--s3) var(--s5) var(--s3);display:flex;gap:var(--s3)}
+.pane{background:var(--surface);border-radius:var(--r-card);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.queue{flex:1.75}.detail{flex:1;min-width:410px}
+td.cl{min-width:200px}td.lg{white-space:nowrap}
+.toolbar{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;padding:var(--s3) var(--s4)}
+.toolbar input[type=search]{width:216px}.toolbar select{font-size:13.5px}
+.toolbar b.mont{font-size:17px!important;font-weight:600;letter-spacing:-.02em}
+.filters{display:none;gap:var(--s2);align-items:center;flex-wrap:wrap;padding:0 var(--s4) var(--s3)}.filters.on{display:flex}
+button.more.on{background:var(--label);color:#fff}button.more .c{margin-left:6px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--fill);border-radius:980px;padding:2px;gap:0}
+.seg button{background:transparent;border-radius:980px;padding:5px 12px;color:var(--label2);font-size:13.5px;font-weight:400}
+.seg button:hover{background:transparent;color:var(--label)}.seg button.on{background:var(--surface);color:var(--label);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.scroll{overflow:auto;flex:1;min-height:0}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--surface);z-index:1;text-align:left;font-size:12px;color:var(--label3);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--sep);white-space:nowrap;user-select:none;letter-spacing:-.01em}
+th.s{cursor:pointer}th.s:hover{color:var(--label)}th .ar{color:var(--label);font-size:10px}
+td{padding:12px 10px;border-bottom:1px solid var(--sep);vertical-align:top;color:var(--label2)}
+tr.r{cursor:pointer}tr.r:hover td{background:#fafafa}tr.r.sel td{background:var(--sel)}
+tr.r td:first-child{box-shadow:inset 3px 0 0 transparent;padding-left:16px;min-width:124px}
+tr.r.closed td{opacity:.45}
+.claimc{font-weight:600;color:var(--label);font-size:15px;line-height:1.33;letter-spacing:-.016em}.sub{font-size:13px;color:var(--label3);margin-top:2px;letter-spacing:-.01em}
+/* band: a dot and a word; red and orange live here */
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:var(--label3);white-space:nowrap;letter-spacing:-.01em}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--log)}
+.pill.ALERT{color:var(--red-t)}.pill.ALERT::before{background:var(--red)}
+.pill.WATCH{color:var(--orange-t)}.pill.WATCH::before{background:var(--orange)}
+.pill.LOG{font-weight:500}
+.ov{display:block;font-size:12px;color:var(--label3);font-weight:500;margin-top:4px;max-width:150px}
+.st{font-size:14px;color:var(--label2);white-space:nowrap;cursor:help;border-bottom:1px dotted var(--label4)}
+/* harm and spread: neutral meter, no colour */
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--label2);white-space:nowrap}
+.lv::before{content:"";width:20px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--label2) 0 var(--f,33%),var(--line) var(--f,33%));flex:none}
+td .lv::before{display:none}td .lv{font-size:14px}
+.lv.Low{--f:33%}.lv.Medium,.lv.Rising{--f:66%}.lv.High,.lv.Surging{--f:100%}
+.lang{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--label3);margin-right:6px}
+.own{display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap;color:var(--label2)}.own .avatar{width:24px;height:24px;font-size:10px}
+.unown{font-size:14px;color:var(--label4)}
+.empty{color:var(--label3);padding:var(--s6);text-align:center}
+/* case view: one focus, the claim */
+.dh{padding:var(--s5) var(--s5) var(--s4)}
+.dclaim{font:600 24px/1.17 var(--display);margin:var(--s3) 0 var(--s2);color:var(--label);letter-spacing:.009em}
+.why{font-size:14px;color:var(--label2)}.why b{font-weight:600;color:var(--label)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4);margin-top:var(--s4);background:var(--canvas);border-radius:var(--r-lg);padding:var(--s3) var(--s4)}
+.fact .q{font-size:12px;color:var(--label3)}.fact .a{font-weight:600;font-size:17px;margin:2px 0;color:var(--label);letter-spacing:-.02em}.fact .a.lv{font-size:17px;font-weight:600;color:var(--label)}
+.acts{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s4);align-items:center}.acts button{padding:6px 14px;font-size:13.5px}
+.tabs{display:flex;gap:2px;padding:var(--s2) var(--s4);border-bottom:1px solid var(--sep);position:sticky;top:0;background:var(--surface);z-index:2}
+.tabs button{background:none;padding:6px 12px;color:var(--label2);font-weight:400;font-size:14px}
+.tabs button:hover{background:var(--fill)}.tabs button.on{color:var(--label);background:var(--fill);font-weight:600}
+.sec{padding:var(--s4) var(--s5) var(--s5)}
+.sec h3{font-size:15px;color:var(--label);font-weight:600;letter-spacing:-.016em;margin:var(--s5) 0 var(--s2)}.sec h3:first-child{margin-top:0}
+.src{margin-bottom:var(--s4);border-bottom:1px solid var(--sep);padding-bottom:var(--s2)}.src:last-of-type{border-bottom:0}
+.srch{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline;font-size:13.5px;color:var(--label2);margin-bottom:var(--s1)}
+.srch>div:first-child{flex:1;min-width:0}
+.srch b{font-weight:600;color:var(--label)}.srch .note{font-size:12.5px}
+.dt{font-size:12px;font-weight:500;color:var(--label3);text-transform:capitalize}
+.f{padding:var(--s2) 0;display:grid;grid-template-columns:84px 1fr;gap:var(--s3)}
+.stance{font-size:12px;font-weight:600;text-transform:capitalize;color:var(--label3);padding-top:3px}
+.f q{display:block;font-style:normal;font-size:15px;color:var(--label);line-height:1.47}.f q::before{content:"\201C"}.f q::after{content:"\201D"}
+.f q a{color:inherit;text-decoration:none;background:linear-gradient(transparent 64%,#dcebfc 64%);cursor:pointer}.f q a:hover{background:linear-gradient(transparent 0,#dcebfc 0);text-decoration:none}
+.f .n{font-size:13px;color:var(--label3);margin-top:3px}
+.rej{background:var(--canvas);border-radius:var(--r-md);padding:var(--s3) var(--s4);margin-bottom:var(--s4);font-size:14px;color:var(--label2)}
+.rej b{color:var(--label);font-weight:600}.rej i{text-decoration:line-through;text-decoration-color:var(--label4)}
+ul.plain{margin:var(--s1) 0;padding-left:20px;color:var(--label2)}ul.plain li{margin:3px 0}ol.plain{padding-left:20px;color:var(--label2)}
+.note{font-size:13px;color:var(--label3)}
+.callout{background:var(--canvas);border-radius:var(--r-md);padding:var(--s3) var(--s4);font-size:14px;margin:var(--s2) 0;color:var(--label2)}
+.post{border-top:1px solid var(--sep);padding:var(--s3) 0}.post:first-of-type{border-top:0}.post .meta{font-size:12.5px;color:var(--label3);margin-bottom:3px}.post .meta b{font-weight:600;color:var(--label2)}.post .img{font-size:13px;color:var(--label2);background:var(--canvas);border-radius:var(--r-sm);padding:6px 10px;margin-top:6px}
+.grid{display:grid;grid-template-columns:110px repeat(3,1fr);gap:6px;font-size:13px;max-width:520px}
+.grid div{padding:10px 12px;border-radius:var(--r-md);background:var(--canvas)}.grid .hd{background:none;font-weight:500;color:var(--label3);font-size:12px;padding:6px 4px}
+.grid .cell.me{background:var(--surface);box-shadow:0 0 0 2px var(--label)}
+.ev{display:grid;grid-template-columns:56px 1fr;gap:var(--s3);padding:10px 0;border-top:1px solid var(--sep);font-size:14px;color:var(--label2)}.ev:first-child{border-top:0}
+.ev .t{font-size:13px;color:var(--label3);padding-top:1px;font-variant-numeric:tabular-nums}
+.ev .who{font-weight:600;color:var(--label);margin-right:4px}
+.chart svg{width:100%;display:block}
+.full{flex:1}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-bottom:var(--s4)}.kv .m{background:var(--canvas);border-radius:var(--r-lg);padding:var(--s4) var(--s5)}
+.big{font:600 40px/1.1 var(--display);color:var(--label);margin:6px 0;letter-spacing:0;font-variant-numeric:tabular-nums}
+.lock{max-width:560px;margin:70px auto;text-align:center;color:var(--label3)}
+.lock h2{font-size:32px;font-weight:600;letter-spacing:.004em;color:var(--label)!important;margin:0 0 var(--s3)}
+.later td{opacity:.45}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;z-index:20}.scrim.on{display:flex;animation:fade .2s ease-out}
+.modal{background:var(--surface);border-radius:var(--r-card);width:min(600px,92vw);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.modal .mh{padding:var(--s5) var(--s5) var(--s2);display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3)}
+.modal .mh h2{font-size:20px;font-weight:600;letter-spacing:.019em;margin:0;color:var(--label)}.modal .mb{padding:0 var(--s5) var(--s4);overflow:auto}.modal .mf{padding:var(--s3) var(--s5) var(--s5);display:flex;gap:var(--s2);justify-content:flex-end}
+.modal label{display:block;font-size:13px;font-weight:600;color:var(--label2);margin:var(--s4) 0 6px}.modal select,.modal textarea{width:100%}
+.doc{font-size:16px;line-height:1.6;background:var(--canvas);border-radius:var(--r-md);padding:var(--s4) var(--s5);color:var(--label)}
+mark{background:var(--hl);padding:1px 2px;border-radius:2px}
+/* notifications */
+.toasts{position:fixed;right:var(--s5);bottom:var(--s5);display:flex;flex-direction:column;gap:var(--s2);z-index:30;width:360px}
+.toast{background:rgba(255,255,255,.97);border-radius:var(--r-lg);padding:var(--s3) var(--s4);box-shadow:0 10px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.06);font-size:14px;cursor:pointer;animation:in .25s ease-out;color:var(--label2)}
+.toast b{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin-bottom:2px;color:var(--label)}
+.toast b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--label3)}.toast.alert b::before{background:var(--red)}
+@keyframes in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.kbd{font-size:12px;font-weight:500;border-radius:5px;padding:0 6px;background:var(--surface);color:var(--label2);box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 1px 0 rgba(0,0,0,.12)}
+.foot{font-size:12px;color:var(--label3);padding:0 var(--s5) var(--s3);flex:none}
+code{font-size:.92em;background:var(--canvas);border-radius:var(--r-sm);padding:1px 5px}
+/* attention: work waiting on an editor */
+tr.r.b-ALERT td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+tr.r.b-LOG td,tr.r.b-LOG .claimc{color:var(--label3)}tr.r.b-LOG .claimc{font-weight:500}
+.unown.need{display:inline-flex;flex-direction:column;color:var(--red-t);font-weight:600}
+.unown.need small{font-size:12px;font-weight:400;color:var(--red-t)}
+.nav .n.hot,.nav button.on .n.hot{background:var(--red);color:#fff;font-weight:600}
+.seg button.hotc,.seg button.hotc.on{color:var(--red-t)}
+.metrics .m.need .s{color:var(--red-t);font-weight:600}
+.metrics .m.warn .bar i{background:var(--orange)!important}.metrics .m.warn .s{color:var(--orange-t);font-weight:600}
+.note.needtxt{color:var(--red-t);font-weight:600}
+/* notifications: a filled title strip says what arrived; the claim itself stays on white, so the colour marks urgency, not a verdict */
+.toasts{width:400px}
+.toast{padding:0;overflow:hidden;background:var(--surface);border-radius:var(--r-lg);box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.10)}
+.toast b{margin:0;padding:9px var(--s4);font-size:14px;font-weight:600;color:var(--label);background:var(--fill);letter-spacing:-.01em}
+.toast b::before{background:var(--label3)}
+.toast.alert b::before{background:#fff}
+.toast.alert{box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 2px var(--red)}
+.toast.alert b{background:var(--red-t);color:#fff}
+.toast .tb{padding:var(--s3) var(--s4)}
+.toast .tc{font-size:16px;font-weight:600;color:var(--label);line-height:1.3;margin-bottom:3px}
+/* demo marker: an environment chip in the toolbar plus a status line in the footer, the way a real app marks a sandbox */
+.env{position:relative}
+.envchip{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--label2);font-size:12.5px;font-weight:600;padding:4px 11px 4px 9px;display:inline-flex;align-items:center;gap:6px}
+.envchip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--label3)}
+.envchip:hover,.envchip[aria-expanded=true]{background:var(--fill)}
+.pop{display:none;position:absolute;top:calc(100% + 10px);left:0;z-index:25;width:380px;background:var(--surface);border-radius:var(--r-lg);padding:var(--s4);box-shadow:0 14px 40px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08);font-size:14px;color:var(--label2)}
+.pop.on{display:block;animation:fade .15s ease-out}
+.popfacts div{margin-bottom:8px}.popfacts b{color:var(--label);font-weight:600}
+.popkeys{border-top:1px solid var(--sep);padding-top:10px;margin:4px 0 6px;font-size:13px;line-height:1.9}
+.foot{display:flex;gap:4px 18px;flex-wrap:wrap}.foot span+span::before{content:"·";margin-right:18px;color:var(--label4)}
+/* live clock and tucked-away time controls */
+.clockbtn{background:transparent;padding:4px 10px 4px 0;border-radius:var(--r-md);text-align:left;font-weight:inherit}.clockbtn:hover{background:transparent}.clockbtn:hover .clock{color:var(--link)}
+.clocklbl{display:flex;align-items:center;gap:6px;white-space:nowrap}.clocklbl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--label3);animation:pulse 2s ease-in-out infinite}
+.clocklbl.off::before{animation:none;background:var(--label4)}
+@keyframes pulse{50%{opacity:.25}}
+.tctl{display:none;gap:var(--s2);align-items:center}body.manual .tctl{display:flex}
+.track input:disabled{opacity:1;cursor:default}
+/* narrow screens (phones): stack the panes and let the page scroll */
+@media(max-width:760px){html,body{height:auto}.top{height:auto;flex-wrap:wrap;padding:10px 16px;gap:8px 16px}.nav{order:3;width:100%;overflow-x:auto}.seat>span:first-child{display:none}
+.replay{flex-wrap:wrap;margin:8px 16px 0;padding:12px 16px}.track{min-width:0;flex-basis:100%;order:5;margin:0}.legend{display:none}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 16px 0;padding:12px 16px;row-gap:12px}
+.body{flex-direction:column;padding:8px 16px}.detail{min-width:0}.queue .scroll{max-height:60vh}.toolbar input[type=search]{width:100%}
+.toasts{left:16px;right:16px;width:auto}.foot{padding:0 16px 12px}.pop{width:min(380px,calc(100vw - 32px))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top">
+  <div class="brand"><h1>Verification Desk</h1><span>Early-warning triage</span></div>
+  <div class="env"><button class="envchip" id="envchip" aria-expanded="false" title="About this demo">Demo data</button><div class="pop" id="pop"><div class="popfacts" id="honest"></div><div class="popkeys">Click the clock for time controls. Keys: <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> step back or forward, <span class="kbd">l</span> back to live, <span class="kbd">j</span> <span class="kbd">k</span> next or previous case, <span class="kbd">t</span> take case.</div><div class="note">Editor decisions live only in this open page; export them from the Audit trail.</div></div></div>
+  <div class="nav" id="nav"></div>
+  <div class="spacer"></div>
+  <div class="seat"><span>Acting as</span><select id="seat"></select><span class="avatar" id="seatav"></span></div>
+</div>
+<div class="replay">
+  <button class="clockbtn" id="clockbtn" title="Show time controls"><div class="clock" id="clock">09:00</div><div class="clocklbl" id="clocklbl">Live</div></button>
+  <div class="tctl" id="tctl"><button id="back" title="Back 10 minutes (left arrow)">&#9664;</button><button id="fwd" title="Forward 10 minutes (right arrow)">&#9654;</button><button class="pri" id="golive" title="Return to the live clock (L)">Back to live</button></div>
+  <div class="track" id="track"><input id="slider" type="range" min="0" value="0" step="1"><div class="ticks" id="tickl"></div></div>
+  <div class="legend"><span><i style="background:var(--red)"></i>alert raised</span><span><i style="background:var(--label3)"></i>evidence changed</span></div>
+</div>
+<div class="metrics" id="metrics"></div>
+<div class="body" id="body"></div>
+<div class="foot" id="honestfoot"></div>
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+<script>
+const DATA=/*__DATA__*/null;
+const X=DATA.console, TICKS=DATA.ticks, LAST=TICKS.length-1, TMAX=TICKS[LAST].now;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clock=m=>String(DATA.start_hour+Math.floor(m/60)).padStart(2,"0")+":"+String(((m%60)+60)%60).padStart(2,"0");
+const dur=m=>m<60?m+" min":Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m";
+const LANG={en:"English",zh:"Chinese",ms:"Malay",ta:"Tamil"};
+const BL=b=>b[0]+b.slice(1).toLowerCase();
+const BANDS=["ALERT","WATCH","LOG"], BR={ALERT:0,WATCH:1,LOG:2}, RK={High:2,Medium:1,Low:0,Surging:2,Rising:1};
+const STATUS_HELP={"Unsupported":"No trusted source in the search addresses this claim yet. Not the same as false.",
+ "Contradicted":"A trusted source says something that conflicts with the claim, quoted below.",
+ "Disputed":"Trusted sources conflict with each other.",
+ "Already fact-checked":"An existing fact check covers this claim.",
+ "Supported":"A trusted source says the same thing, so no verification is needed."};
+const SEATS=["Verifier 1","Verifier 2","Verifier 3","Desk head"];
+const initials=s=>s.split(" ").map(w=>/\d/.test(w)?w:w[0]).join("").slice(0,3).toUpperCase();
+const POST=Object.fromEntries(X.posts.map(p=>[p.id,p])), DOC=Object.fromEntries(X.evidence.map(d=>[d.id,d]));
+const ALL_LANGS=[...new Set(X.posts.map(p=>p.lang))].sort();
+const LIVE=DATA.mode.startsWith("live");
+
+/* ---------- state ---------- */
+let lastView="", idx=0, timer=null, live=true, manual=false, cycleNo=null, view="queue", sel=null, dtab="evidence", seat=SEATS[0], events=[], seq=0, rubricStatus=null, streamLang="all", postLang="all", streamOut="all", auditFilter="all";
+const F={more:false,q:"",band:"all",status:"all",harm:"all",lang:"all",owner:"all",closed:false,sort:"priority",dir:1};
+
+/* ---------- engine events, derived from the replay ticks ---------- */
+const ENGINE=[];
+TICKS.forEach((t,i)=>{const prev=i?Object.fromEntries(TICKS[i-1].cases.map(c=>[c.key,c])):{};
+  for(const c of t.cases){const p=prev[c.key];
+    if(!p) ENGINE.push({t:t.now,key:c.key,kind:c.band==="ALERT"?"alert":"appear",text:`New narrative, band ${c.band}. ${c.rule}`});
+    else{ if(p.band!==c.band) ENGINE.push({t:t.now,key:c.key,kind:c.band==="ALERT"?"alert":"band",text:`Band ${p.band} to ${c.band}. ${c.rule}`});
+      if(p.status!==c.status) ENGINE.push({t:t.now,key:c.key,kind:"status",text:`Evidence status ${p.status} to ${c.status}`});}}});
+const CLAIM={};TICKS.forEach(t=>t.cases.forEach(c=>CLAIM[c.key]=c.claim));
+
+/* ---------- editor decisions (replay-time aware) ---------- */
+function act(key,action,extra){const t=TICKS[idx].now, c=cur(key), before=eff(c,t);
+  const e={seq:++seq,t,wall:new Date().toISOString(),actor:seat,key,claim:c.claim,action,engine_band:c.band,...extra};
+  if(action==="priority"){e.from=before.band}
+  events.push(e); render();}
+function dstate(key,now){const s={owner:null,band:null,reason:null,closed:null,notes:0};
+  for(const e of events.filter(e=>e.key===key&&e.t<=now).sort((a,b)=>a.t-b.t||a.seq-b.seq)){
+    if(e.action==="take")s.owner={who:e.actor,t:e.t}; if(e.action==="release")s.owner=null;
+    if(e.action==="priority"){s.band=e.to;s.reason=e.reason;s.by=e.actor;s.bt=e.t}
+    if(e.action==="close")s.closed={outcome:e.outcome,who:e.actor,t:e.t}; if(e.action==="reopen")s.closed=null;
+    if(e.action==="note")s.notes++;}
+  return s}
+function eff(c,now){const d=dstate(c.key,now);return {...d,band:d.band||c.band,set:!!d.band}}
+
+/* ---------- derived per case ---------- */
+const tick=()=>TICKS[idx], cur=k=>tick().cases.find(c=>c.key===k);
+const langs=c=>[...new Set(c.posts.map(p=>p.lang))].sort();
+const firstPost=c=>Math.min(...c.posts.map(p=>p.t));
+const histTo=(k,now)=>(DATA.history[k]||[]).filter(p=>p[0]<=now);
+function rows(){const now=tick().now;
+  return tick().cases.map(c=>({c,e:eff(c,now),langs:langs(c),age:now-firstPost(c)}))}
+function filtered(){let r=rows();
+  if(F.q){const q=F.q.toLowerCase();r=r.filter(x=>(x.c.claim+" "+x.c.atomic_claims.join(" ")+" "+x.c.posts.map(p=>p.text).join(" ")).toLowerCase().includes(q))}
+  if(F.band!=="all")r=r.filter(x=>x.e.band===F.band);
+  if(F.status!=="all")r=r.filter(x=>x.c.status===F.status);
+  if(F.harm!=="all")r=r.filter(x=>x.c.harm===F.harm);
+  if(F.lang!=="all")r=r.filter(x=>x.langs.includes(F.lang));
+  if(F.owner==="none")r=r.filter(x=>!x.e.owner); if(F.owner==="me")r=r.filter(x=>x.e.owner&&x.e.owner.who===seat);
+  if(!F.closed)r=r.filter(x=>!x.e.closed);
+  const key={priority:x=>[BR[x.e.band],-RK[x.c.harm],-(RK[x.c.spread]||0),-x.c.reach_rate],
+    claim:x=>[x.c.claim.toLowerCase()],status:x=>[x.c.status],harm:x=>[-RK[x.c.harm]],spread:x=>[-(RK[x.c.spread]||0),-x.c.reach_rate],
+    posts:x=>[-x.c.n_posts],age:x=>[-x.age],owner:x=>[x.e.owner?x.e.owner.who:"~"]}[F.sort];
+  r.sort((a,b)=>{const ka=key(a),kb=key(b);for(let i=0;i<ka.length;i++){if(ka[i]<kb[i])return -F.dir;if(ka[i]>kb[i])return F.dir}return 0});
+  return r}
+
+/* ---------- small charts ---------- */
+function spark(k,now){const h=histTo(k,now);if(h.length<2)return "";const W=70,H=20,vm=Math.max(1,...(DATA.history[k]||[]).map(p=>p[1]));
+  const d=h.map((p,i)=>(i?"L":"M")+(p[0]/TMAX*W).toFixed(1)+" "+(H-2-p[1]/vm*(H-4)).toFixed(1)).join(" ");
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin-top:3px"><path d="${d}" fill="none" stroke="#6e6e73" stroke-width="1.5"/></svg>`}
+function spreadChart(c,now){
+  const W=640,H=230,L=52,R=10,T=14,B=46, iw=W-L-R, ih=H-T-B, x=t=>L+t/TMAX*iw;
+  const hist=histTo(c.key,now), vmax=Math.max(1,...hist.map(p=>p[1])), y=v=>T+ih-v/vmax*ih*0.95;
+  // posts per 10 minutes by language (only posts seen so far)
+  const step=DATA.step, buckets={};for(const p of c.posts){const b=Math.floor(Math.max(0,p.t-1)/step)*step+step;(buckets[b]=buckets[b]||{})[p.lang]=(buckets[b][p.lang]||0)+1}
+  const pmax=Math.max(1,...Object.values(buckets).map(o=>Object.values(o).reduce((a,b)=>a+b,0)));
+  const LC={en:"#c7c7cc",zh:"#424245",ms:"#8e8e93",ta:"#1d1d1f"};
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let m=0;m<=TMAX;m+=60){s+=`<line x1="${x(m)}" x2="${x(m)}" y1="${T}" y2="${T+ih}" stroke="#e8e8ed"/><text x="${x(m)}" y="${H-24}" font-size="11" fill="#6e6e73" text-anchor="middle">${clock(m)}</text>`}
+  s+=`<rect x="${x(now)}" y="${T}" width="${Math.max(0,x(TMAX)-x(now))}" height="${ih}" fill="#f5f5f7"/>`;
+  s+=`<text x="${Math.min(x(now)+6,W-R-4)}" y="${T+12}" font-size="12" fill="#86868b" text-anchor="${x(now)>W-90?"end":"start"}">${now<TMAX?"not yet happened":""}</text>`;
+  for(const [b,o] of Object.entries(buckets)){let acc=0;for(const lg of ALL_LANGS){const n=o[lg]||0;if(!n)continue;const bh=n/pmax*ih*0.45;
+    s+=`<rect x="${x(+b)-step/TMAX*iw+1}" y="${T+ih-acc-bh}" width="${step/TMAX*iw-2}" height="${bh}" fill="${LC[lg]||"#aeaeb2"}" opacity=".7"><title>${clock(+b-step)} to ${clock(+b)}: ${n} ${LANG[lg]||lg} post(s)</title></rect>`;acc+=bh}}
+  if(hist.length){const d=hist.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join(" ");s+=`<path d="${d}" fill="none" stroke="#1d1d1f" stroke-width="2"/>`;
+    hist.forEach(p=>s+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="6" fill="transparent"><title>${clock(p[0])}: about ${p[1].toLocaleString()} new views per 10 min</title></circle>`)}
+  s+=`<text x="${L-6}" y="${T+8}" font-size="12" fill="#6e6e73" text-anchor="end">${Math.round(vmax).toLocaleString()}</text><text x="${L-6}" y="${T+ih}" font-size="12" fill="#6e6e73" text-anchor="end">0</text>`;
+  // engine band strip
+  const by=H-14;TICKS.forEach(t=>{if(t.now>now)return;const cc=t.cases.find(z=>z.key===c.key);if(!cc)return;
+    s+=`<rect x="${x(t.now)-step/TMAX*iw/2}" y="${by}" width="${step/TMAX*iw}" height="8" fill="${{ALERT:"#ff3b30",WATCH:"#ff9500",LOG:"#d2d2d7"}[cc.band]}"><title>${clock(t.now)}: engine band ${cc.band}, ${cc.status}, spread ${cc.spread}</title></rect>`});
+  s+=`<text x="${L-6}" y="${by+7}" font-size="11" fill="#6e6e73" text-anchor="end">band</text>`;
+  if(c.first_alert!=null&&c.first_alert<=now)s+=`<line x1="${x(c.first_alert)}" x2="${x(c.first_alert)}" y1="${T}" y2="${T+ih}" stroke="#d70015" stroke-dasharray="4 3"/><text x="${x(c.first_alert)+4}" y="${T+24}" font-size="12" fill="#d70015">first alert ${clock(c.first_alert)}</text>`;
+  s+=`</svg>`;
+  const lg=ALL_LANGS.filter(l=>c.posts.some(p=>p.lang===l)).map(l=>`<span><i style="display:inline-block;width:9px;height:9px;background:${LC[l]};opacity:.7;margin-right:4px"></i>${LANG[l]||l} posts</span>`).join(" &nbsp; ");
+  return s+`<div class="note" style="margin-top:4px"><span style="display:inline-block;width:14px;border-top:2px solid #1d1d1f;vertical-align:middle;margin-right:4px"></span>Estimated new views per 10 minutes (simple decay model on follower counts) &nbsp; ${lg}</div>`}
+
+/* ---------- top-level pieces ---------- */
+function renderNav(){const t=tick(), r=rows(), open=r.filter(x=>!x.e.closed);
+  const needN=open.filter(x=>x.e.band==="ALERT"&&!x.e.owner).length;
+  const items=[["queue","Queue",open.filter(x=>x.e.band==="ALERT").length],["stream","Intake",t.funnel.posts],["audit","Audit trail",events.length],["review","Shift review",null]];
+  $("nav").innerHTML=items.map(([k,l,n])=>`<button class="${view===k?"on":""}" data-v="${k}">${l}${n!=null?`<span class="n ${k==="queue"&&needN?"hot":""}" ${k==="queue"&&needN?`title="${needN} open alert${needN>1?"s":""} without an owner"`:""}>${n}</span>`:""}</button>`).join("");
+  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()})}
+function renderHonest(){const mr=LIVE?esc(DATA.mode)+", cached":DATA.mode.startsWith("recorded from")?esc(DATA.mode):"recorded in advance, not live";
+  $("honest").innerHTML=`<div><b>Demo data.</b> A fictional morning with invented accounts and sources.</div>
+  <div><b>Model responses</b> ${mr}.</div>
+  <div><b>Not a verdict.</b> Evidence status says what trusted sources say, never true or false.</div>${DATA.public?`
+  <div><b>Independent demonstration.</b> Not affiliated with or endorsed by any news organisation or agency. Tampines is used only as a setting. The water notice, the agency and the rumour are invented.</div>`:""}`;
+  $("honestfoot").innerHTML=`${DATA.public?"<span>Independent demonstration, not affiliated with any news organisation or agency</span>":""}<span>Synthetic demo data: fictional morning, invented accounts and sources</span><span>Model responses ${mr}</span><span>Evidence status reports what trusted sources say, never true or false</span>`}
+function renderMetrics(){const t=tick(), now=t.now, f=t.funnel, r=rows(), seen=X.posts.filter(p=>p.t<=now);
+  const byL=ALL_LANGS.map(l=>[l,seen.filter(p=>p.lang===l).length]);
+  const eb={ALERT:0,WATCH:0,LOG:0};t.cases.forEach(c=>eb[c.band]++);
+  const held=t.cases.filter(c=>c.rule.includes("held: desk at capacity")).length;
+  const kept=t.cases.reduce((a,c)=>a+c.findings.length,0), rej=t.cases.reduce((a,c)=>a+c.dropped.length,0);
+  const al=t.cases.filter(c=>c.first_alert!=null&&c.first_alert<=now).map(c=>({c,lat:c.first_alert-firstPost(c)}));
+  const openA=r.filter(x=>x.e.band==="ALERT"&&!x.e.closed), unown=openA.filter(x=>!x.e.owner);
+  const oldest=unown.length?Math.max(...unown.map(x=>now-(x.c.first_alert!=null?x.c.first_alert:now))):null;
+  const LC={en:"#c7c7cc",zh:"#424245",ms:"#8e8e93",ta:"#1d1d1f"}, tot=Math.max(1,seen.length);
+  const M=[
+    ["Posts ingested",`${f.posts}`,byL.map(([l,n])=>`${l.toUpperCase()} ${n}`).join(" · ")||"none yet",`<div class="bar">${byL.map(([l,n])=>`<i style="width:${n/tot*100}%;background:${LC[l]}" title="${LANG[l]}: ${n}"></i>`).join("")}</div>`],
+    ["Checkable claims",`${f.check_worthy}`,`${f.posts-f.check_worthy} set aside: no checkable claim`],
+    ["Narratives",`${f.narratives}`,`engine: ${eb.ALERT} alert · ${eb.WATCH} watch · ${eb.LOG} log`],
+    ["Alerts today",`${al.length}<small> / ${DATA.capacity} cap</small>`,held?`${held} waiting on Watch: cap reached`:`cap scaled down from ${DATA.planned_cap||30} a day`,`<div class="bar"><i style="width:${Math.min(1,al.length/DATA.capacity)*100}%;background:${al.length>=DATA.capacity?"var(--orange)":"var(--label3)"}"></i></div>`],
+    ["Quote check",`${kept}<small> kept</small>`,`${rej} finding${rej===1?"":"s"} rejected: quote not in source`],
+    ["First post to alert",al.length?al.map(a=>a.lat+"m").join(" · "):"–",al.length?(unown.length?`${unown.length} alert${unown.length>1?"s":""} unassigned, oldest ${dur(oldest)}`:"all open alerts have an owner"):"no alerts yet"]];
+  const flag={"Alerts today":al.length>=DATA.capacity?"warn":"","First post to alert":unown.length?"need":""};
+  $("metrics").innerHTML=M.map(([k,v,s,x])=>`<div class="m ${flag[k]||""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s" title="${esc(s)}">${esc(s)}</div>${x||""}</div>`).join("")}
+function renderReplay(){$("clock").textContent=clock(tick().now);$("slider").value=idx;
+  document.body.classList.toggle("manual",manual);$("slider").disabled=!manual;
+  const lbl=live?(idx<LAST?`Live · next update in ${Math.ceil((TICK_MS-(Date.now()%CYCLE)%TICK_MS)/1000)}s`:`Live · new morning in ${Math.ceil((CYCLE-Date.now()%CYCLE)/60000)} min`):"Paused · not live";
+  $("clocklbl").textContent=lbl;$("clocklbl").classList.toggle("off",!live)}
+function setupTrack(){$("slider").max=LAST;
+  const tr=$("track");tr.querySelectorAll(".mk").forEach(m=>m.remove());
+  const marks={};ENGINE.forEach(e=>{if(e.kind==="alert"||e.kind==="status")marks[e.t+"|"+e.kind]={t:e.t,kind:e.kind}});
+  Object.values(marks).forEach(m=>{const d=document.createElement("div");d.className="mk "+m.kind;d.style.left=`calc(${m.t/TMAX*100}% + ${(0.5-m.t/TMAX)*14}px)`;
+    d.title=clock(m.t)+": "+ENGINE.filter(e=>e.t===m.t&&e.kind===m.kind).map(e=>CLAIM[e.key]+" ("+e.text.split(".")[0]+")").join("; ");tr.appendChild(d)});
+  let h="";for(let m=0;m<=TMAX;m+=60)h+=`<span style="left:calc(${m/TMAX*100}% + ${(0.5-m/TMAX)*14}px)">${clock(m)}</span>`;$("tickl").innerHTML=h}
+
+/* ---------- queue view ---------- */
+function queueView(){const now=tick().now, r=filtered(), all=rows();
+  const cnt=b=>all.filter(x=>!x.e.closed&&(b==="all"||x.e.band===b)).length;
+  const sel1=(id,val,opts)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const th=(k,l)=>`<th class="s" data-s="${k}">${l}${F.sort===k?` <span class="ar">${F.dir>0?"&#9650;":"&#9660;"}</span>`:""}</th>`;
+  const nf=["status","harm","lang","owner"].filter(k=>F[k]!=="all").length+(F.closed?1:0);
+  let h=`<div class="pane queue"><div class="toolbar">
+    <input type="search" id="q" placeholder="Search claims and posts" value="${esc(F.q)}">
+    <div class="seg" id="bandseg">${["all",...BANDS].map(b=>`<button data-b="${b}" class="${F.band===b?"on":""} ${b==="ALERT"&&cnt(b)?"hotc":""}">${b==="all"?"All":b[0]+b.slice(1).toLowerCase()} ${cnt(b)}</button>`).join("")}</div>
+    ${sel1("fsort",F.sort,[["priority","Sort: priority"],["age","Sort: oldest first"],["posts","Sort: most posts"],["harm","Sort: harm"],["spread","Sort: spread"],["status","Sort: evidence"],["owner","Sort: owner"],["claim","Sort: A to Z"]])}
+    <button class="more ${F.more?"on":""}" id="fmore" title="Filter by evidence, harm, language, owner or closed cases">Filters${nf?`<span class="c">${nf}</span>`:""}</button>
+  </div><div class="filters ${F.more?"on":""}">
+    ${sel1("fstatus",F.status,[["all","All evidence"],...Object.keys(STATUS_HELP).map(s=>[s,s])])}
+    ${sel1("fharm",F.harm,[["all","All harm"],["High","High harm"],["Medium","Medium harm"],["Low","Low harm"]])}
+    ${sel1("flang",F.lang,[["all","All languages"],...ALL_LANGS.map(l=>[l,LANG[l]||l])])}
+    ${sel1("fowner",F.owner,[["all","Anyone"],["none","Unassigned"],["me","Mine"]])}
+    <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fclosed" ${F.closed?"checked":""}>Show closed</label>
+  </div><div class="scroll"><table><thead><tr>${th("priority","Priority")}${th("claim","Narrative")}${th("status","Evidence")}${th("harm","Harm")}${th("spread","Spread")}${th("owner","Owner")}</tr></thead><tbody>`;
+  if(!r.length)h+=`<tr><td colspan="6"><div class="empty">${tick().cases.length?"No cases match these filters.":"No narratives yet. The first posts arrive shortly."}</div></td></tr>`;
+  for(const x of r){const c=x.c,e=x.e;
+    const need=e.band==="ALERT"&&!e.owner&&!e.closed, since=c.first_alert!=null&&c.first_alert<=now?c.first_alert:(e.set&&e.band==="ALERT"?e.bt:null);
+    h+=`<tr class="r b-${e.band} ${need?"need":""} ${c.key===sel?"sel":""} ${e.closed?"closed":""}" data-k="${c.key}">
+    <td><span class="pill ${e.band}">${BL(e.band)}</span>${e.set?`<span class="ov" title="${esc(e.reason)}">set by editor${e.band!==c.band?" · engine "+c.band:""}</span>`:""}${e.closed?`<span class="ov" style="color:var(--label3)">closed</span>`:""}</td>
+    <td class="cl"><div class="claimc">${esc(c.claim)}</div><div class="sub">${x.langs.map(l=>`<span class="lang" title="${LANG[l]||l}">${l.toUpperCase()}</span>`).join("")} ${esc(c.topic.replace(/_/g," "))} · ${c.n_posts} post${c.n_posts===1?"":"s"} · ${dur(x.age)} old${c.first_alert!=null&&c.first_alert<=now?` · alert since ${clock(c.first_alert)}`:""}</div></td>
+    <td><span class="st" title="${esc(STATUS_HELP[c.status])}">${esc(c.status)}</span></td>
+    <td><span class="lv ${c.harm}">${c.harm}</span></td>
+    <td><span class="lv ${c.spread}">${c.spread}</span>${spark(c.key,now)}</td>
+    <td>${e.owner?`<span class="own"><span class="avatar">${initials(e.owner.who)}</span>${esc(e.owner.who)}</span>`:need?`<span class="unown need" title="Open alert with no owner">Unassigned${since!=null?`<small>${now-since?"waiting "+dur(now-since):"alerted just now"}</small>`:""}</span>`:`<span class="unown">Unassigned</span>`}</td></tr>`}
+  h+=`</tbody></table></div></div><div class="pane detail" id="detail"></div>`;
+  $("body").innerHTML=h;
+  $("q").oninput=e=>{F.q=e.target.value;const p=e.target.selectionStart;render();const q=$("q");q.focus();q.setSelectionRange(p,p)};
+  $("bandseg").querySelectorAll("button").forEach(b=>b.onclick=()=>{F.band=b.dataset.b;render()});
+  [["fstatus","status"],["fharm","harm"],["flang","lang"],["fowner","owner"]].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
+  $("fsort").onchange=e=>{F.sort=e.target.value;F.dir=1;render()};
+  $("fclosed").onchange=e=>{F.closed=e.target.checked;render()};
+  $("fmore").onclick=()=>{F.more=!F.more;render()};
+  document.querySelectorAll("th.s").forEach(t=>t.onclick=()=>{const k=t.dataset.s;if(F.sort===k)F.dir=-F.dir;else{F.sort=k;F.dir=1}render()});
+  document.querySelectorAll("tr.r").forEach(t=>t.onclick=()=>{sel=t.dataset.k;render()});
+  if(!r.find(x=>x.c.key===sel))sel=r.length?r[0].c.key:null;
+  if(sel)document.querySelector(`tr.r[data-k="${sel}"]`)?.classList.add("sel");
+  detailView()}
+
+let keepScroll=0;
+function detailView(){const now=tick().now, c=sel&&cur(sel), el=$("detail");
+  if(!c){el.innerHTML=`<div class="empty">Select a case to see its evidence, spread and history.</div>`;return}
+  const e=eff(c,now), mine=e.owner&&e.owner.who===seat, actsN=ENGINE.filter(v=>v.key===c.key&&v.t<=now).length+events.filter(v=>v.key===c.key).length;
+  const status=e.closed?`Closed by ${esc(e.closed.who)} at ${clock(e.closed.t)}: ${esc(e.closed.outcome)}`:e.owner?`${esc(e.owner.who)} took this at ${clock(e.owner.t)}`:"Nobody has taken this case yet";
+  let h=`<div class="scroll" id="dscroll"><div class="dh"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill ${e.band}">${BL(e.band)}</span>
+    ${e.set?`<span class="ov" style="margin:0">Priority set by ${esc(e.by)} at ${clock(e.bt)}: ${esc(e.reason)}${e.band!==c.band?`. Engine now suggests ${c.band}.`:". Engine agrees."}</span>`:""}
+    <span class="spacer"></span><span class="note ${e.band==="ALERT"&&!e.owner&&!e.closed?"needtxt":""}">${status}</span></div>
+    <div class="dclaim">${esc(c.claim)}</div>
+    <div class="why"><b>Why the engine put it here:</b> ${esc(c.rule)}</div>
+    <div class="facts">
+      <div class="fact"><div class="q">What do trusted sources say?</div><div class="a" title="${esc(STATUS_HELP[c.status])}">${esc(c.status)}</div><div class="note">${c.findings.length} quoted finding${c.findings.length===1?"":"s"}, ${c.sources_checked.length} source${c.sources_checked.length===1?"":"s"} matched</div></div>
+      <div class="fact"><div class="q">Is it spreading?</div><div class="a lv ${c.spread}">${c.spread}</div><div class="note">${c.spread_signals.length} signal${c.spread_signals.length===1?"":"s"}, ${c.n_posts} posts, ${langs(c).length} language${langs(c).length===1?"":"s"}</div></div>
+      <div class="fact"><div class="q">How bad if false?</div><div class="a lv ${c.harm}">${c.harm}</div><div class="note">topic: ${esc(c.topic.replace(/_/g," "))}</div></div></div>
+    ${(c.ref_checks||[]).map(r=>`<div class="why" style="margin-top:10px"><b>Reference check:</b> ${esc(r.ref)} ${r.found?"found":"not found"} on the ${esc(r.agency)}'s notices page. ${r.found?"":"A clue that the notice may be fake, for the editor to weigh. It does not change the status."}</div>`).join("")}
+    <div class="acts">${e.closed?`<button data-a="reopen">Reopen</button>`:`
+      ${mine?`<button data-a="release">Release</button>`:`<button class="pri" data-a="take">${e.owner?"Take over":"Take case"}</button>`}
+      <button data-a="watch" ${e.band==="WATCH"?"disabled":""}>Keep watching</button>
+      <button data-a="priority">Change priority</button>
+      <button data-a="dismiss">Dismiss</button>
+      <button data-a="close">Close</button>`}
+      <button class="ghost" data-a="note">Add note</button></div></div>
+  <div class="tabs">${[["evidence","Evidence"],["spread","Spread"],["posts",`Posts (${c.n_posts})`],["rubric","Rubric"],["activity",`Activity (${actsN})`]].map(([k,l])=>`<button data-t="${k}" class="${dtab===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="sec ${lastView!==sel+dtab?"fade":""}">${({evidence:evTab,spread:spTab,posts:poTab,rubric:ruTab,activity:acTab})[dtab](c,now,e)}</div></div>`;
+  const same=lastView===sel+dtab;el.innerHTML=h;lastView=sel+dtab;$("dscroll").scrollTop=same?keepScroll:0;$("dscroll").onscroll=ev=>keepScroll=ev.target.scrollTop;
+  el.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{dtab=b.dataset.t;render()});
+  el.querySelectorAll(".acts button").forEach(b=>b.onclick=()=>doAction(c,b.dataset.a));
+  el.querySelectorAll("[data-doc]").forEach(a=>a.onclick=ev=>{ev.preventDefault();openDoc(c,a.dataset.doc)});
+  el.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{postLang=b.dataset.pl;render()});
+  const rs=$("rstat");if(rs)rs.onchange=ev=>{rubricStatus=ev.target.value;render()}}
+
+function docWhen(d){if(d.t>=0)return "published "+clock(d.t)+" today";if(d.t>-DATA.start_hour*60)return "published "+clock(d.t)+" today, before the replay starts";
+  const days=Math.round(-d.t/1440);return days<=1?"published yesterday":`published about ${days} days earlier`}
+function evTab(c,now){const by={};c.findings.forEach(f=>(by[f.doc_id]=by[f.doc_id]||[]).push(f));
+  let h="";
+  for(const r of (c.ref_checks||[]))h+=`<h3>Reference check</h3><div class="note" style="margin-bottom:4px">Plain code, no model. When posts cite a notice reference, the engine looks for it on the agency's own notices channel as it stands now.</div>
+    <div class="callout"><b>${esc(r.ref)}</b> is ${r.found?"":"<b>not</b> "}on the ${esc(r.agency)}'s notices page (<code>${esc(r.channel)}</code>, fictional, checked at ${clock(now)}). Cited in ${r.posts} post${r.posts===1?"":"s"}, first at ${clock(r.first_cited)}. ${r.on_channel.length?`The page lists ${r.on_channel.map(esc).join(", ")}.`:"The page lists no notices."} ${r.found?"":"A notice missing from the agency's own page is a clue that it may be fake. It does not change the status, which reports only what trusted sources say."}</div>`;
+  h+=`<h3>Quoted findings, grouped by source</h3>`;
+  if(!c.findings.length)h+=`<div class="callout">No trusted source in the search addresses this claim yet. That is not the same as false.</div>`;
+  for(const [id,fs] of Object.entries(by)){const d=DOC[id];
+    h+=`<div class="src"><div class="srch"><div><span class="dt">${esc(d.type.replace("_"," "))}</span> &nbsp;<b>${esc(d.source)}</b>, ${esc(d.title)}</div><div class="note" style="white-space:nowrap">${docWhen(d)} · <a href="#" data-doc="${id}">open source</a></div></div>
+      ${fs.map(f=>`<div class="f"><div class="stance ${f.stance}">${f.stance}</div><div><q><a href="#" data-doc="${id}" title="Show this quote in the source">${esc(f.quote)}</a></q><div class="n">${esc(f.note)}</div></div></div>`).join("")}</div>`}
+  for(const f of c.dropped)h+=f.test?`<div class="rej"><b>Planted test, rejected by the quote check.</b> To show the check working, this finding was added to the model's real answers on purpose: <q><i>${esc(f.quote)}</i></q>, attributed to ${esc(f.source)} as <b style="color:inherit">${esc(f.stance)}</b>. That text is not in the source, so it was not used and did not affect the status. <a href="#" data-doc="${f.doc_id}">Check the source</a></div>`:`<div class="rej"><b>Finding rejected by the quote check.</b> The model attributed <q><i>${esc(f.quote)}</i></q> to ${esc(f.source)} as <b style="color:inherit">${esc(f.stance)}</b>, but that text is not in the source, so it was not used and did not affect the status. <a href="#" data-doc="${f.doc_id}">Check the source</a></div>`;
+  if(c.suggested_checks.length)h+=`<h3>Suggested checks</h3><div class="note" style="margin-bottom:4px">Drafted by the model as a suggestion. It has no effect on the status or the band.</div><ol class="plain">${c.suggested_checks.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+  const used=new Set(c.findings.map(f=>f.doc_id)), avail=X.evidence.filter(d=>d.t<=now).length;
+  h+=`<h3>What was searched</h3><div class="note" style="margin-bottom:4px">Searched with ${c.atomic_claims.length} claim${c.atomic_claims.length===1?"":"s"} across ${avail} trusted sources available at ${clock(now)}. Best matches:</div>
+    <ul class="plain">${c.sources_checked.map(s=>`<li>${esc(s.source)}, <a href="#" data-doc="${s.id}">${esc(s.title)}</a>: ${used.has(s.id)?"quoted above":c.dropped.some(f=>f.doc_id===s.id)?"only a rejected quote":"nothing on this claim"}</li>`).join("")||"<li>No trusted source matched this claim</li>"}</ul>
+    <h3>What was not searched</h3><ul class="plain"><li>Closed messaging groups and private chats</li><li>Anything outside the trusted source list</li><li>Sources published after ${clock(now)}</li></ul>
+    <h3>Claims inside this narrative</h3><ul class="plain">${c.atomic_claims.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
+    <div class="note" style="margin-top:10px">The engine has published nothing and has not labelled this claim true or false.</div>`;
+  return h}
+function spTab(c,now){const pl=[...new Set(c.posts.map(p=>p.platform))].sort();
+  const big=c.posts.filter(p=>p.followers>=100000);
+  return `<h3>Spread history</h3><div class="chart">${spreadChart(c,now)}</div>
+   <h3>Signals that fired at ${clock(now)} (${c.spread})</h3><ul class="plain">${c.spread_signals.map(s=>`<li>${esc(s)}</li>`).join("")||"<li>No spread signals yet</li>"}</ul>
+   <div class="note">Spread is Low with 0 or 1 signal, Rising with 2 or 3, Surging with 4 or more.</div>
+   <h3>Where it is</h3><table><thead><tr><th>Platform</th><th>Posts</th><th>Largest account</th><th>First seen</th></tr></thead><tbody>${pl.map(p=>{const ps=c.posts.filter(x=>x.platform===p),b=ps.reduce((a,x)=>x.followers>a.followers?x:a);
+     return `<tr><td>${esc(p)}</td><td>${ps.length}</td><td>${esc(b.author)} (${b.followers.toLocaleString()})</td><td>${clock(Math.min(...ps.map(x=>x.t)))}</td></tr>`}).join("")}</tbody></table>
+   ${big.length?`<div class="note" style="margin-top:6px">High-reach accounts (100,000 followers or more): ${big.map(p=>esc(p.author)).join(", ")}</div>`:""}`}
+function poTab(c){const ls=langs(c), show=c.posts.filter(p=>postLang==="all"||p.lang===postLang).slice().sort((a,b)=>b.t-a.t);
+  return `<div class="seg" style="margin-bottom:8px">${["all",...ls].map(l=>`<button data-pl="${l}" class="${postLang===l?"on":""}">${l==="all"?"All languages":LANG[l]||l} ${l==="all"?c.posts.length:c.posts.filter(p=>p.lang===l).length}</button>`).join("")}</div>
+  ${show.map(p=>{const full=POST[p.id]||{};return `<div class="post"><div class="meta">${clock(p.t)} · ${esc(p.platform)} · <b>${esc(p.author)}</b> · ${p.followers.toLocaleString()} followers · <span class="lang">${p.lang.toUpperCase()}</span></div>${esc(p.text)}${full.image_text?`<div class="img">Text in image: ${esc(full.image_text)}</div>`:""}</div>`}).join("")||`<div class="empty">No posts in this language.</div>`}
+  <div class="note" style="margin-top:8px">Posts are grouped by their claim in English, so posts in Chinese and Malay join the same narrative.</div>`}
+function ruTab(c){const s=rubricStatus&&X.rubric[rubricStatus]?rubricStatus:c.status, g=X.rubric[s];
+  let h=`<h3>How the band is set</h3><div class="note" style="margin-bottom:8px">The band comes from fixed rules, not a model score. This grid is generated from the rule code itself. The highlighted cell is this case right now.</div>
+   <div style="margin-bottom:8px">Evidence status <select id="rstat">${Object.keys(X.rubric).map(k=>`<option ${k===s?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+   <div class="grid"><div class="hd">Harm \\ spread</div><div class="hd">Low</div><div class="hd">Rising</div><div class="hd">Surging</div>`;
+  for(const hm of ["High","Medium","Low"]){h+=`<div class="hd">${hm}</div>`;for(const lv of ["Low","Rising","Surging"]){const [b,rule]=g[hm][lv], me=s===c.status&&hm===c.harm&&lv===c.spread;
+    h+=`<div class="cell ${me?"me":""}" title="${esc(rule)}"><span class="pill ${b}">${BL(b)}</span></div>`}}
+  h+=`</div><h3>Modifiers</h3><ul class="plain"><li>An alert stays open until an editor closes it, so cases do not flicker in and out of the queue.</li><li>The desk gets at most ${DATA.capacity} alerts a day in this sample, scaled down from the ${DATA.planned_cap||30} a day planned for the real desk. Alerts already sent keep their place. Once the cap is reached, new ones wait on Watch, highest harm and spread first.</li></ul>
+   <h3>Harm comes from the topic</h3><table><tbody>${Object.entries(X.harm_by_topic).map(([t,v])=>`<tr><td>${esc(t.replace(/_/g," "))}</td><td><span class="lv ${v}">${v}</span></td></tr>`).join("")}</tbody></table>`;
+  return h}
+function acTab(c,now){const evs=[...ENGINE.filter(v=>v.key===c.key&&v.t<=now).map(v=>({...v,who:"Engine"})),
+   ...events.filter(v=>v.key===c.key).map(v=>({t:v.t,seq:v.seq,who:v.actor,text:describe(v),ed:1,later:v.t>now}))].sort((a,b)=>b.t-a.t||(b.seq||0)-(a.seq||0));
+  return evs.map(v=>`<div class="ev ${v.ed?"ed":""}" style="${v.later?"opacity:.45":""}"><div class="t">${clock(v.t)}</div><div><span class="who">${esc(v.who)}</span> ${esc(v.text)}${v.kind==="status"&&dstate(c.key,v.t).owner?` <span class="note">Owner ${esc(dstate(c.key,v.t).owner.who)} notified: evidence changed.</span>`:""}${v.later?` <span class="note">(recorded later in the replay)</span>`:""}</div></div>`).join("")||`<div class="empty">No activity yet.</div>`}
+
+/* ---------- actions ---------- */
+const REASONS=["More harmful than the rules assume","Less harmful than the rules assume","The desk already knows about this","Not checkable","Wrong topic or wrong grouping"];
+const OUTCOMES=["Passed to the news desk","Fact check commissioned","Duplicate of another case"];
+function describe(e){return {take:"took the case",release:"released the case",reopen:"reopened the case",
+  priority:`changed priority ${e.from} to ${e.to}. Reason: ${e.reason}${e.note?". Note: "+e.note:""}`,
+  close:`closed the case: ${e.outcome}${e.reason?". Reason: "+e.reason:""}${e.note?". Note: "+e.note:""}`,note:`added a note: ${e.note}`}[e.action]}
+function doAction(c,a){
+  if(a==="take")return act(c.key,"take");if(a==="release")return act(c.key,"release");if(a==="reopen")return act(c.key,"reopen");
+  if(a==="watch")return act(c.key,"priority",{to:"WATCH",reason:"Editor chose to keep watching"});
+  const e=eff(c,tick().now);
+  if(a==="priority")return modal(`Change priority`,`<div class="note">Currently <span class="pill ${e.band}">${BL(e.band)}</span>${e.set?" (set by an editor)":" (engine)"}. Your change sticks as the engine updates, and is shown with your name.</div>
+    <label>New priority</label><select id="mto">${BANDS.filter(b=>b!==e.band).map(b=>`<option>${b}</option>`).join("")}</select>
+    <label>Reason (required)</label><select id="mwhy">${REASONS.map(r=>`<option>${r}</option>`).join("")}</select>
+    <label>Note (optional)</label><textarea id="mnote" rows="2" placeholder="What the desk should know"></textarea>`,"Change priority",()=>act(c.key,"priority",{to:$("mto").value,reason:$("mwhy").value,note:$("mnote").value.trim()}));
+  if(a==="dismiss")return modal(`Dismiss case`,`<label>Reason</label><select id="mwhy">${REASONS.slice(1).map(r=>`<option>${r}</option>`).join("")}</select><div class="note" style="margin-top:8px">Dismissing closes the case with its reason. It is not a verdict on whether the claim is true.</div>`,"Dismiss",()=>act(c.key,"close",{outcome:"Dismissed",reason:$("mwhy").value}));
+  if(a==="close")return modal(`Close case`,`<label>Outcome</label><select id="mout">${OUTCOMES.map(r=>`<option>${r}</option>`).join("")}</select>
+    <label>Note (optional)</label><textarea id="mnote" rows="2"></textarea><div class="note" style="margin-top:8px">Closing records the desk's decision. It is not a verdict on whether the claim is true.</div>`,"Close case",()=>act(c.key,"close",{outcome:$("mout").value,note:$("mnote").value.trim()}));
+  if(a==="note")return modal(`Add note`,`<textarea id="mnote" rows="4" placeholder="Visible to the desk in the case activity"></textarea>`,"Add note",()=>{const n=$("mnote").value.trim();if(n)act(c.key,"note",{note:n})});}
+function modal(title,body,ok,fn){$("modal").innerHTML=`<div class="mh"><h2>${esc(title)}</h2><button class="ghost" id="mx">&#10005;</button></div><div class="mb">${body}</div><div class="mf"><button id="mc">${ok?"Cancel":"Close"}</button>${ok?`<button class="pri" id="mok">${esc(ok)}</button>`:""}</div>`;
+  $("scrim").classList.add("on");const close=()=>$("scrim").classList.remove("on");$("mx").onclick=close;$("mc").onclick=close;if(ok)$("mok").onclick=()=>{close();fn()}}
+function openDoc(c,id){const d=DOC[id];let text=esc(d.text);
+  const norm=s=>s.replace(/\s+/g," ").trim().toLowerCase();
+  const kept=c.findings.filter(f=>f.doc_id===id), rej=c.dropped.filter(f=>f.doc_id===id);
+  for(const f of kept){const i=d.text.toLowerCase().indexOf(norm(f.quote));if(i>=0){const raw=d.text.substr(i,f.quote.length);text=text.replace(esc(raw),`<mark title="${esc(f.stance)}: ${esc(f.note)}">${esc(raw)}</mark>`)}}
+  modal(d.title,`<div class="note" style="margin-bottom:8px"><span class="dt">${esc(d.type.replace("_"," "))}</span> · ${esc(d.source)} · ${docWhen(d)}<br>Address: <code>${esc(d.url)}</code> (fictional, not opened)</div>
+    <div class="doc">${text}</div>
+    ${kept.length?`<div class="note" style="margin-top:8px">Highlighted: ${kept.length} quote${kept.length>1?"s":""} used for this case, found word for word in the source.</div>`:""}
+    ${rej.map(f=>`<div class="rej" style="margin-top:8px"><b>Not in this text:</b> <i>${esc(f.quote)}</i><br>${f.test?"A planted test finding attributed this quote to this source.":"The model attributed this quote to this source."} The quote check could not find it, so it was rejected.</div>`).join("")}`,null)}
+
+/* ---------- other views ---------- */
+function streamView(){const now=tick().now, t=tick(), where={};t.cases.forEach(c=>c.posts.forEach(p=>where[p.id]=c));
+  let ps=X.posts.filter(p=>p.t<=now).sort((a,b)=>b.t-a.t);
+  if(streamLang!=="all")ps=ps.filter(p=>p.lang===streamLang);
+  if(streamOut==="joined")ps=ps.filter(p=>where[p.id]);if(streamOut==="aside")ps=ps.filter(p=>!p.check_worthy);
+  $("body").innerHTML=`<div class="pane full"><div class="toolbar"><b class="mont" style="font-size:13px">Intake</b><span class="note">Every post the collectors picked up, newest first, and what the engine did with it.</span><span class="spacer"></span>
+   <div class="seg" id="sl">${["all",...ALL_LANGS].map(l=>`<button data-l="${l}" class="${streamLang===l?"on":""}">${l==="all"?"All languages":LANG[l]||l}</button>`).join("")}</div>
+   <div class="seg" id="so">${[["all","All"],["joined","Joined a narrative"],["aside","Set aside"]].map(([k,l])=>`<button data-o="${k}" class="${streamOut===k?"on":""}">${l}</button>`).join("")}</div></div>
+   <div class="scroll"><table><thead><tr><th>Time</th><th>Platform</th><th>Account</th><th>Lang</th><th style="width:45%">Post</th><th>What the engine did</th></tr></thead><tbody>
+   ${ps.map(p=>{const c=where[p.id];return `<tr><td>${clock(p.t)}</td><td>${esc(p.platform)}</td><td>${esc(p.author)}<div class="sub">${p.followers.toLocaleString()} followers</div></td><td><span class="lang">${p.lang.toUpperCase()}</span></td>
+    <td>${esc(p.text)}${p.image_text?`<div class="sub">Image text: ${esc(p.image_text)}</div>`:""}</td>
+    <td>${c?`Joined <a href="#" data-open="${c.key}">${esc(c.claim)}</a>`:p.check_worthy?"Checkable claim":`<span class="note">Set aside: no checkable claim</span>`}</td></tr>`}).join("")||`<tr><td colspan="6"><div class="empty">Nothing yet.</div></td></tr>`}
+   </tbody></table></div></div>`;
+  document.querySelectorAll("#sl button").forEach(b=>b.onclick=()=>{streamLang=b.dataset.l;render()});
+  document.querySelectorAll("#so button").forEach(b=>b.onclick=()=>{streamOut=b.dataset.o;render()});
+  document.querySelectorAll("[data-open]").forEach(a=>a.onclick=ev=>{ev.preventDefault();sel=a.dataset.open;view="queue";dtab="evidence";render()})}
+function auditRows(){const now=tick().now;
+  const eng=ENGINE.filter(v=>v.t<=now).map(v=>({t:v.t,seq:0,who:"Engine",claim:CLAIM[v.key],key:v.key,text:v.text,src:"engine"}));
+  const ed=events.map(v=>({t:v.t,seq:v.seq,who:v.actor,claim:v.claim,key:v.key,text:describe(v),src:"editor",later:v.t>now,wall:v.wall,raw:v}));
+  let r=[...eng,...ed];if(auditFilter!=="all")r=r.filter(x=>x.src===auditFilter);return r.sort((a,b)=>b.t-a.t||b.seq-a.seq)}
+function auditView(){const r=auditRows();
+  $("body").innerHTML=`<div class="pane full"><div class="toolbar"><b class="mont" style="font-size:13px">Audit trail</b><span class="note">Engine decisions and every editor action, with who and why.</span><span class="spacer"></span>
+   <div class="seg" id="af">${[["all","All"],["editor","Editors"],["engine","Engine"]].map(([k,l])=>`<button data-f="${k}" class="${auditFilter===k?"on":""}">${l}</button>`).join("")}</div>
+   <button id="csv" ${events.length?"":"disabled"}>Export editor actions (CSV)</button><button id="clr" ${events.length?"":"disabled"}>Clear editor actions</button></div>
+   <div class="scroll"><table><thead><tr><th>Replay time</th><th>Who</th><th>Case</th><th>What happened</th></tr></thead><tbody>
+   ${r.map(x=>`<tr class="${x.later?"later":""}"><td>${clock(x.t)}</td><td>${x.src==="editor"?`<span class="own"><span class="avatar">${initials(x.who)}</span>${esc(x.who)}</span>`:`<span class="note">Engine</span>`}</td>
+     <td><a href="#" data-open="${x.key}">${esc(x.claim)}</a></td><td>${esc(x.text)}${x.later?` <span class="note">(after the current replay time)</span>`:""}</td></tr>`).join("")||`<tr><td colspan="4"><div class="empty">Nothing yet. Engine decisions appear here as the morning unfolds.</div></td></tr>`}
+   </tbody></table></div></div>`;
+  document.querySelectorAll("#af button").forEach(b=>b.onclick=()=>{auditFilter=b.dataset.f;render()});
+  document.querySelectorAll("[data-open]").forEach(a=>a.onclick=ev=>{ev.preventDefault();sel=a.dataset.open;view="queue";render()});
+  $("csv").onclick=()=>{const cols=["replay_time","recorded_at","actor","case_key","claim","action","engine_band","from","to","reason","outcome","note"];
+    const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+    const csv=[cols.join(","),...events.map(e=>[clock(e.t),e.wall,e.actor,e.key,e.claim,e.action,e.engine_band,e.from,e.to,e.reason,e.outcome,e.note].map(q).join(","))].join("\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="editor_actions.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  $("clr").onclick=()=>modal("Clear editor actions",`Remove all ${events.length} editor actions from this page? The engine's own history is not affected.`,"Clear",()=>{events=[];render()})}
+function reviewView(){const R=X.review;
+  if(idx<LAST){$("body").innerHTML=`<div class="pane full"><div class="lock"><h2 class="mont">Shift review opens at ${clock(TMAX)}</h2><p>Lead time is measured to a narrative's peak reach, which is only known once the morning is over, and precision needs the desk's judgement afterwards. Nothing on this page is shown during the shift.</p><button class="pri" id="jump">Jump to ${clock(TMAX)}</button></div></div>`;$("jump").onclick=()=>{manual=true;stop();idx=LAST;render()};return}
+  const ed=events.filter(e=>e.action==="priority"), mx=Math.max(...R.alerted.map(a=>a.lead),1);
+  $("body").innerHTML=`<div class="pane full"><div class="scroll"><div class="sec" style="max-width:1000px">
+   <div class="callout">Computed after the replay with the same method as <code>evaluate.py</code>, against editor judgement in <code>data/gold.json</code>. With ${Object.keys(R.judged).length} sample narratives these numbers show the method. They are not a performance claim.</div>
+   <div class="kv"><div class="m"><div class="k">Precision at capacity ${DATA.capacity}</div><div class="big">${Math.round(R.precision*100)}%</div><div class="s">${R.good} of ${R.alerted.length} alerts judged worth checking</div></div>
+   <div class="m"><div class="k">Lead time to peak reach</div><div class="big">${R.alerted.map(a=>a.lead).join(" / ")}<small style="font-size:14px;color:var(--label3)"> min</small></div><div class="s">${R.alerted.map(a=>esc(a.name)).join(" / ")}</div></div>
+   <div class="m"><div class="k">Worth checking, not alerted</div><div class="big">${R.missed.length}</div><div class="s">${R.missed.map(m=>esc(m.name)).join(", ")||"none"}</div></div></div>
+   <h3>Alerts raised</h3><table><thead><tr><th>Narrative</th><th>First alert</th><th>Peak reach</th><th style="width:34%">Lead time</th><th>Editor judgement</th></tr></thead><tbody>
+   ${R.alerted.map(a=>`<tr><td><a href="#" data-open="${a.key}">${esc(a.name)}</a></td><td>${clock(a.first_alert)}</td><td>${clock(a.peak)}</td><td><div style="display:flex;align-items:center;gap:8px"><div style="height:8px;background:var(--label2);border-radius:4px;width:${a.lead/mx*100}%"></div><span style="white-space:nowrap">${a.lead} min</span></div></td><td>${a.worth_checking?"Worth checking":"Not worth checking"}</td></tr>`).join("")}</tbody></table>
+   <h3>Worth checking but never reached the desk</h3><table><tbody>${R.missed.map(m=>`<tr><td><a href="#" data-open="${m.key}">${esc(m.name)}</a></td><td><span class="pill ${m.band}">${BL(m.band)}</span></td><td>${esc(m.rule)}</td></tr>`).join("")||`<tr><td class="note">None</td></tr>`}</tbody></table>
+   <div class="note" style="margin-top:4px">This is the trade-off the cap and the spread thresholds control. Lowering them would alert it, and would also send more noise to the desk.</div>
+   <h3>Editor overrides this session (${ed.length})</h3>${ed.length?`<table><thead><tr><th>Time</th><th>Who</th><th>Case</th><th>Change</th><th>Reason</th></tr></thead><tbody>${ed.map(e=>`<tr><td>${clock(e.t)}</td><td>${esc(e.actor)}</td><td>${esc(e.claim)}</td><td>${e.from} to ${e.to}</td><td>${esc(e.reason)}</td></tr>`).join("")}</tbody></table><div class="note" style="margin-top:4px">In production these reasons are reviewed weekly with the desk head and used to adjust the rules.</div>`:`<div class="note">None. Overrides and their reasons would be listed here for the weekly rules review.</div>`}
+  </div></div></div>`;
+  document.querySelectorAll("[data-open]").forEach(a=>a.onclick=ev=>{ev.preventDefault();sel=a.dataset.open;view="queue";render()})}
+
+/* ---------- toasts on replay ---------- */
+function toasts(prevIdx){if(prevIdx==null||idx!==prevIdx+1)return;const now=tick().now;
+  /* As in the proposal: one alert when a case enters Alert, and after that only the case's owner is told, and only when its evidence status changes. */
+  for(const e of ENGINE.filter(e=>e.t===now&&(e.kind==="alert"||(e.kind==="status"&&dstate(e.key,now).owner)))){
+    const own=dstate(e.key,now).owner, d=document.createElement("div");d.className="toast "+(e.kind==="alert"?"alert":"");
+    d.innerHTML=`<b>${e.kind==="alert"?"New alert":"Evidence changed"} · ${clock(now)}</b><div class="tb"><div class="tc">${esc(CLAIM[e.key])}</div><div class="note">${esc(e.kind==="alert"?e.text.replace(/^.*?\. /,""):e.text)}${own&&e.kind==="status"?` · ${esc(own.who)} notified`:""}</div></div>`;
+    d.onclick=()=>{sel=e.key;view="queue";dtab="evidence";d.remove();render()};$("toasts").appendChild(d);while($("toasts").children.length>3)$("toasts").firstChild.remove();setTimeout(()=>d.remove(),7000)}}
+
+/* ---------- main ---------- */
+function render(prev){renderNav();renderHonest();renderReplay();renderMetrics();
+  ({queue:queueView,stream:streamView,audit:auditView,review:reviewView})[view]();toasts(prev)}
+function go(i){const p=idx;idx=Math.max(0,Math.min(LAST,i));render(p)}
+/* live clock: the recorded morning replays on a fixed schedule tied to real time, so everyone who opens the page sees the same moment */
+const TICK_MS=30000, HOLD_MS=180000, CYCLE=LAST*TICK_MS+HOLD_MS;
+const liveIdx=()=>Math.min(LAST,Math.floor((Date.now()%CYCLE)/TICK_MS));
+function stop(){live=false}
+function goLive(){live=true;sync(true)}
+function sync(force){if(!live){renderReplay();return}const c=Math.floor(Date.now()/CYCLE);
+  if(cycleNo!=null&&c!==cycleNo){events=[];seq=0;showNote("A new morning starts","The recorded morning replays from 09:00. Editor actions from the last run were cleared.")}
+  cycleNo=c;const i=liveIdx();if(i!==idx||force){const p=idx;idx=i;render(i===p+1?p:undefined)}else renderReplay()}
+function showNote(t,m){const d=document.createElement("div");d.className="toast";d.innerHTML=`<b>${esc(t)}</b><div class="tb"><div class="note">${esc(m)}</div></div>`;d.onclick=()=>d.remove();$("toasts").appendChild(d);setTimeout(()=>d.remove(),9000)}
+$("seat").innerHTML=SEATS.map(s=>`<option>${s}</option>`).join("");$("seatav").textContent=initials(seat);
+$("seat").onchange=e=>{seat=e.target.value;$("seatav").textContent=initials(seat);render()};
+$("slider").oninput=e=>{stop();go(+e.target.value)};$("back").onclick=()=>{stop();go(idx-1)};$("fwd").onclick=()=>{stop();go(idx+1)};
+$("golive").onclick=()=>{manual=false;goLive()};$("clockbtn").onclick=()=>{manual=!manual;renderReplay()};
+setInterval(()=>sync(),1000);
+$("envchip").onclick=e=>{e.stopPropagation();const on=$("pop").classList.toggle("on");$("envchip").setAttribute("aria-expanded",on)};
+document.addEventListener("click",e=>{if(!e.target.closest(".env")){$("pop").classList.remove("on");$("envchip").setAttribute("aria-expanded","false")}});
+$("scrim").onclick=e=>{if(e.target.id==="scrim")$("scrim").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="range")return;if(e.key==="Escape")$("pop").classList.remove("on");if($("scrim").classList.contains("on")){if(e.key==="Escape")$("scrim").classList.remove("on");return}
+  if(e.key==="l"||e.key==="L"){manual=false;goLive()}else if(e.key==="ArrowRight"){e.preventDefault();manual=true;stop();go(idx+1)}else if(e.key==="ArrowLeft"){e.preventDefault();manual=true;stop();go(idx-1)}
+  else if((e.key==="j"||e.key==="k")&&view==="queue"){const r=filtered(),i=r.findIndex(x=>x.c.key===sel),n=r[Math.max(0,Math.min(r.length-1,i+(e.key==="j"?1:-1)))];if(n){sel=n.c.key;render()}}
+  else if(e.key==="t"&&view==="queue"&&sel){const c=cur(sel);if(c&&!eff(c,tick().now).closed)act(sel,"take")}});
+setupTrack();sync(true);
+</script></body></html>
