@@ -1,5 +1,7 @@
 # Verification Desk demo
 
+[![tests](https://github.com/cheesiong/verification-desk-demo/actions/workflows/tests.yml/badge.svg)](https://github.com/cheesiong/verification-desk-demo/actions/workflows/tests.yml)
+
 **An independent demonstration with synthetic data.** It is not affiliated with or endorsed by any news organisation or agency. Tampines is a real Singapore town and is used only as a setting. The posts, accounts, agencies (including the National Water Board), notices and rumours are all invented.
 
 Live page: https://cheesiong.github.io/verification-desk-demo/
@@ -46,6 +48,27 @@ Live calls follow the same rules as the design's model gateway:
 - Post text, image text and source text go into the prompt fenced as data and cut to a set length.
 - Every call has a time limit, and every answer must match a JSON schema.
 - An answer that fails is retried once and then set aside, never guessed. A refusal is set aside too.
+
+## Testing
+
+    python3 -m pip install -r requirements-dev.txt
+    python3 -m pytest
+
+The suite has 231 tests and runs in about a second. It makes no network calls and spends nothing: a guard fails any test that tries to open a connection, and the model, the web search and the AWS counters table are replaced by scripted stand-ins. GitHub Actions runs it on Python 3.9, 3.12 and 3.13 for every push.
+
+**Unit tests**
+- `test_rules.py`: harm by topic, every spread signal and level, every evidence status, and the full band table, including "false does not mean urgent".
+- `test_stages.py`: duplicate posts reuse one model answer but still count, grouping, keyword search, the quote check (exact quotes kept, invented, shortened or empty quotes rejected) and the notice reference lookup.
+- `test_pipeline.py`: time-aware evidence (no post or source before it existed), the desk's capacity cap, alerts staying open until an editor closes them, and the funnel counts.
+- `test_llm.py`: input fenced as data, the recorded replay, and the live client's gateway rules (no tools, a JSON schema, one retry and then set aside, cached answers), with the SDK replaced by a stand-in.
+- `test_tryit_handler.py`: every guard of the "Try your own post" function, checked before any model call: method, origin, request size, the optional access code, 10 runs per visitor, 30 a day, the US$20 ceiling, counts given back when a run is refused or the model cannot be reached, and nothing the visitor typed being stored. Also the web search keeping only page text from gov.sg and turning every failure into a plain note.
+
+**Use case tests**
+- `test_scenarios.py` replays the morning and checks each moment in "What to look for": Watch at 09:10, the alert at 09:20 and why it fired, 160 minutes of lead time, the fake notice reference, the planted quote rejected, Contradicted at 11:40, the bank rumour matched to its fact check, rents only logged, the flu batch held on Watch, and the shift review numbers. It also checks rules that must hold at every step: never more alerts than the cap, every kept quote found word for word in its source.
+- `test_tryit_scenarios.py` runs typical visitor posts end to end: a claim no source covers, the water rumour against a gov.sg page or a pasted report, a made-up quote rejected, news sites blocking the search, and an opinion set aside.
+- `test_cli.py` runs the commands above and checks that `build_page.sh` rebuilds `docs/index.html`, the live page, byte for byte. The page and the code cannot drift apart.
+
+Four tests are marked as expected failures. They record one known gap in the "Try your own post" function: a request whose JSON is not an object, or whose post is not text, gets a server error instead of a clear "bad request". It is refused before any counter or model call, so it costs nothing.
 
 ## Try your own post
 
