@@ -118,10 +118,15 @@ def take_run(visitor):
                     raise Refused(429, msg)
                 raise
     except Refused:
-        for pk in taken:
-            t.update_item(Key={"pk": pk}, UpdateExpression="ADD runs :m", ExpressionAttributeValues={":m": -1})
+        give_back(taken)
         settle(0)
         raise
+    return taken
+
+
+def give_back(taken):
+    for pk in taken:
+        table().update_item(Key={"pk": pk}, UpdateExpression="ADD runs :m", ExpressionAttributeValues={":m": -1})
 
 
 def settle(actual_usd):
@@ -131,16 +136,23 @@ def settle(actual_usd):
 
 
 # Model --------------------------------------------------------------------
+class ModelUnavailable(Exception):
+    pass
+
+
 class Model:
     def __init__(self, post_fn=None):
         self.usage = {"input_tokens": 0, "output_tokens": 0, "calls": 0}
+        self.errors = []  # calls that never got an answer: (HTTP status or kind, short reason)
         self.post_fn = post_fn or self._post
 
     def _post(self, body):
         req = urllib.request.Request(
             "https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
             headers={"x-api-key": api_key(), "anthropic-version": "2023-06-01",
-                     "content-type": "application/json"})
+                     "content-type": "application/json",
+                     # urllib's default user agent is refused by some edge filters.
+                     "user-agent": "verification-desk-demo/1.0"})
         with urllib.request.urlopen(req, timeout=CALL_TIMEOUT_S) as r:
             return json.loads(r.read())
 
@@ -151,7 +163,22 @@ class Model:
                     "model": MODEL, "max_tokens": max_tokens,
                     "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": schema}},
                     "messages": [{"role": "user", "content": prompt}]})
-            except (urllib.error.URLError, TimeoutError):
+            except urllib.error.HTTPError as e:
+                # The API answered with an error. Log the status and the API's own
+                # error type, never the visitor's text, and stop on errors a retry
+                # cannot fix (bad key, bad request, no credit).
+                try:
+                    err = json.loads(e.read()).get("error", {})
+                except (ValueError, OSError):
+                    err = {}
+                self.errors.append((e.code, err.get("type", ""), (err.get("message") or "")[:200]))
+                print(json.dumps({"model_error": e.code, "type": err.get("type"), "message": err.get("message")}))
+                if e.code not in (429, 500, 502, 503, 529):
+                    break
+                continue
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                self.errors.append(("network", type(e).__name__, str(e)[:200]))
+                print(json.dumps({"model_error": "network", "type": type(e).__name__, "message": str(e)[:200]}))
                 continue
             self.usage["calls"] += 1
             u = resp.get("usage", {})
@@ -174,6 +201,8 @@ def run(post_text, source_text, model):
     steps = []
     ext = model.ask(EXTRACT_PROMPT.format(text=fence(post_text, POST_LIMIT), image_text="none"), EXTRACT_SCHEMA)
     if ext is None:
+        if model.errors and not model.usage["calls"]:
+            raise ModelUnavailable(model.errors[-1])
         return {"steps": [{"step": "Extract", "result": "set aside",
                            "detail": "The model's answer failed the checks twice, so the post was set aside."}]}
     claims = ext["claims"]
@@ -269,13 +298,19 @@ def lambda_handler(event, context, model=None):
     salt = os.environ.get("VISITOR_SALT", "")
     visitor = hashlib.sha256((salt + http.get("sourceIp", "")).encode()).hexdigest()[:16]
     try:
-        take_run(visitor)
+        taken = take_run(visitor)
     except Refused as r:
         return respond(r.status, {"error": r.message})
 
     model = model or Model()
     try:
         out = run(post, body.get("source") or "", model)
+    except ModelUnavailable as e:
+        give_back(taken)  # a run the model never answered does not count
+        code, kind, _ = e.args[0]
+        return respond(502, {"error": f"Could not reach the model ({code}{', ' + kind if kind else ''}). "
+                                      "Nothing was charged. Please try again later.",
+                             "usage": {**model.usage, "model": MODEL}})
     finally:
         settle(model.cost())
     out["usage"] = {**model.usage, "cost_usd": round(model.cost(), 4), "model": MODEL}
