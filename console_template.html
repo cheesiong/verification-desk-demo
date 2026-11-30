@@ -603,16 +603,16 @@ document.addEventListener("click",e=>{if(!e.target.closest(".env")){popPinned=fa
 if(DATA.tryit_url){$("tryit").style.display="";$("tryit").onclick=openTry}
 function openTry(){let code="";try{code=sessionStorage.getItem("tryit_code")||""}catch(e){}
   $("modal").innerHTML=`<div class="mh"><h2>Try your own post</h2><button class="ghost" id="mx">&#10005;</button></div><div class="mb">
-  <div class="note">Paste a post and, if you like, a source to check it against. The real steps run on it with Claude Sonnet 5: extract the claim, find sources, quote them, check each quote in code, and set the band with the same rules. Nothing you type is stored. Up to 5 runs a day.</div>
-  <label>Access code</label><input id="tcode" type="password" autocomplete="off" value="${esc(code)}" style="border:0;border-radius:8px;padding:7px 12px;background:var(--fill);width:100%;box-sizing:border-box">
+  <div class="note">Paste a post and, if you like, a source to check it against. The real steps run on it with Claude Sonnet 5: extract the claim, find sources, quote them, check each quote in code, and set the band with the same rules. Nothing you type is stored. Up to ${DATA.tryit_per_visitor||3} runs a day.</div>
+  ${DATA.tryit_open?"":`<label>Access code</label><input id="tcode" type="password" autocomplete="off" value="${esc(code)}" style="border:0;border-radius:8px;padding:7px 12px;background:var(--fill);width:100%;box-sizing:border-box">`}
   <label>Post</label><textarea id="tpost" rows="4" maxlength="2000" style="width:100%;box-sizing:border-box" placeholder="For example: URGENT. Tap water in Tampines is contaminated, do not drink it."></textarea>
   <label>Source text (optional)</label><textarea id="tsrc" rows="3" maxlength="6000" style="width:100%;box-sizing:border-box" placeholder="Paste an official statement or article to check the claim against"></textarea>
   <div id="tout" aria-live="polite" style="margin-top:12px"></div></div>
   <div class="mf"><button id="mc">Close</button><button class="pri" id="trun">Run</button></div>`;
   $("scrim").classList.add("on");const close=()=>$("scrim").classList.remove("on");$("mx").onclick=close;$("mc").onclick=close;$("trun").onclick=runTry}
-async function runTry(){const code=$("tcode").value.trim(),post=$("tpost").value.trim(),out=$("tout");
-  if(!code||!post){out.innerHTML=`<div class="note">Enter the access code and a post.</div>`;return}
-  try{sessionStorage.setItem("tryit_code",code)}catch(e){}
+async function runTry(){const code=DATA.tryit_open?"":$("tcode").value.trim(),post=$("tpost").value.trim(),out=$("tout");
+  if((!DATA.tryit_open&&!code)||!post){out.innerHTML=`<div class="note">${DATA.tryit_open?"Paste a post first.":"Enter the access code and a post."}</div>`;return}
+  if(code)try{sessionStorage.setItem("tryit_code",code)}catch(e){}
   $("trun").disabled=true;out.innerHTML=`<div class="note">Running. This takes about 20 to 40 seconds.</div>`;
   try{const r=await fetch(DATA.tryit_url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,post,source:$("tsrc").value})});
     const j=await r.json();out.innerHTML=r.ok?tryResult(j):`<div class="note">${esc(j.error||"Something went wrong.")}</div>`}

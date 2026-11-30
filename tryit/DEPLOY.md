@@ -21,8 +21,7 @@ Never paste the API key or the access code into a chat or a file.
 
     ./deploy.sh
 
-It asks for an access code (choose one and send it to recruiters with the
-link) and an email for the AWS budget alarm. It prints the function URL.
+It asks for an access code (press Return for none) and an email for the AWS budget alarm. It prints the function URL.
 
 ## 4. Switch the page on
 
@@ -38,8 +37,8 @@ AWS budget alarm.
 
 ## Guards
 
-- Access code, checked before any model call. Only its SHA-256 is stored.
-- 5 runs per visitor per day, 30 runs per day in total.
+- No access code on the public demo (optional, set by deploy.sh). `update.sh` redeploys code changes without one.
+- 3 runs per visitor per day, 20 runs per day in total.
 - A spending counter in code: once recorded model cost reaches US$20, every
   request is refused. The workspace limit in step 1 is a second stop.
 - Nothing the visitor types is stored or logged.
@@ -47,7 +46,7 @@ AWS budget alarm.
 ## Cost
 
 About US$0 while idle. About US$0.02 to 0.03 per run. Worst case at the caps,
-about US$1 a day, and never more than US$20 in total.
+about US$0.60 a day, and never more than US$20 in total.
 
 ## Removing it
 

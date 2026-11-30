@@ -10,9 +10,10 @@ Same prompts and rules as the demo: no tools, input fenced as data and cut to
 and a time limit on every call.
 
 Guards against a large bill, all checked before any model call:
-  - an access code (only its SHA-256 is stored, in an environment variable)
+  - an optional access code (only its SHA-256 is stored, in an environment
+    variable). The public demo runs without one.
   - requests only from the page's own address
-  - 5 runs per visitor per day and 30 runs in total per day
+  - 3 runs per visitor per day and 20 runs in total per day
   - a spending counter: once the recorded model cost reaches the ceiling
     (US$20 by default), every request is refused
 Nothing the visitor types is stored. DynamoDB holds counters only, and the
@@ -46,7 +47,7 @@ MODEL = os.environ.get("MODEL", "claude-sonnet-5")
 PRICE_IN = float(os.environ.get("PRICE_IN_PER_MTOK", "2"))
 PRICE_OUT = float(os.environ.get("PRICE_OUT_PER_MTOK", "10"))
 CEILING = float(os.environ.get("SPEND_CEILING_USD", "20"))
-PER_VISITOR, PER_DAY = int(os.environ.get("PER_VISITOR_PER_DAY", "5")), int(os.environ.get("PER_DAY", "30"))
+PER_VISITOR, PER_DAY = int(os.environ.get("PER_VISITOR_PER_DAY", "3")), int(os.environ.get("PER_DAY", "20"))
 ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://cheesiong.github.io")
 MAX_SOURCES, CALL_TIMEOUT_S = 3, 30
 # The most one run can cost (4 calls at their token limits). Held back before
@@ -105,8 +106,8 @@ def take_run(visitor):
         raise
     taken = []
     try:
-        for pk, cap, msg in ((f"day#{day}", PER_DAY, "Today's 30 runs are used up. Please try again tomorrow."),
-                             (f"visitor#{day}#{visitor}", PER_VISITOR, "You have used your 5 runs for today.")):
+        for pk, cap, msg in ((f"day#{day}", PER_DAY, f"Today's {PER_DAY} runs are used up. Please try again tomorrow."),
+                             (f"visitor#{day}#{visitor}", PER_VISITOR, f"You have used your {PER_VISITOR} runs for today.")):
             try:
                 t.update_item(Key={"pk": pk}, UpdateExpression="ADD runs :one SET expires = :e",
                               ConditionExpression="attribute_not_exists(runs) OR runs < :cap",
@@ -231,9 +232,13 @@ def respond(status, body):
 
 
 def code_ok(code):
+    """With no code configured the box is open to anyone on the page, and the
+    caps and the spending ceiling are the only limits."""
     want = os.environ.get("ACCESS_CODE_SHA256", "")
+    if not want:
+        return True
     got = hashlib.sha256((code or "").strip().encode()).hexdigest()
-    return bool(want) and hmac.compare_digest(want, got)
+    return hmac.compare_digest(want, got)
 
 
 def lambda_handler(event, context, model=None):

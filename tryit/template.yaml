@@ -7,7 +7,9 @@ Description: >
 Parameters:
   CodeBucket: {Type: String}
   CodeKey: {Type: String}
-  AccessCodeSha256: {Type: String, NoEcho: true, Description: SHA-256 of the access code. The code itself is never stored.}
+  AccessCodeSha256: {Type: String, NoEcho: true, Default: "", Description: SHA-256 of an optional access code. Empty means no code.}
+  PerVisitorPerDay: {Type: String, Default: "3"}
+  PerDay: {Type: String, Default: "20"}
   VisitorSalt: {Type: String, NoEcho: true}
   ApiKeyParam: {Type: String, Default: /verification-desk-demo/anthropic-api-key}
   AllowedOrigin: {Type: String, Default: "https://cheesiong.github.io"}
@@ -68,6 +70,8 @@ Resources:
           VISITOR_SALT: !Ref VisitorSalt
           ALLOWED_ORIGIN: !Ref AllowedOrigin
           SPEND_CEILING_USD: !Ref SpendCeilingUsd
+          PER_VISITOR_PER_DAY: !Ref PerVisitorPerDay
+          PER_DAY: !Ref PerDay
           MODEL: claude-sonnet-5
 
   Url:

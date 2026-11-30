@@ -118,6 +118,8 @@ if __name__ == "__main__":
         if "--tryit-url" in sys.argv:
             # Shows the "Try your own post" button, which calls this function URL.
             data["tryit_url"] = sys.argv[sys.argv.index("--tryit-url") + 1]
+            # --tryit-open: the function takes no access code, so the box asks for none.
+            data["tryit_open"] = "--tryit-open" in sys.argv
         tpl_extra = '<meta name="robots" content="noindex, nofollow, noarchive">'
     else:
         tpl_extra = ""
