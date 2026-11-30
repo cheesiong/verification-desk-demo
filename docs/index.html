@@ -188,6 +188,8 @@ tr.r.b-LOG td,tr.r.b-LOG .claimc{color:var(--label3)}tr.r.b-LOG .claimc{font-wei
 .envchip{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--label2);font-size:12.5px;font-weight:600;padding:4px 11px 4px 9px;display:inline-flex;align-items:center;gap:6px}
 .envchip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--label3)}
 .envchip:hover,.envchip[aria-expanded=true]{background:var(--fill)}
+.envchip .info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1.25px currentColor;font:italic 700 10px/1 Georgia,serif;margin-left:1px}
+.foot:empty{display:none}
 .pop{display:none;position:absolute;top:calc(100% + 10px);left:0;z-index:25;width:380px;background:var(--surface);border-radius:var(--r-lg);padding:var(--s4);box-shadow:0 14px 40px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08);font-size:14px;color:var(--label2)}
 .pop.on{display:block;animation:fade .15s ease-out}
 .popfacts div{margin-bottom:8px}.popfacts b{color:var(--label);font-weight:600}
@@ -210,7 +212,7 @@ tr.r.b-LOG td,tr.r.b-LOG .claimc{color:var(--label3)}tr.r.b-LOG .claimc{font-wei
 </style></head><body>
 <div class="top">
   <div class="brand"><h1>Verification Desk</h1><span>Early-warning triage</span></div>
-  <div class="env"><button class="envchip" id="envchip" aria-expanded="false" title="About this demo">Demo data</button><div class="pop" id="pop"><div class="popfacts" id="honest"></div><div class="popkeys">Click the clock for time controls. Keys: <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> step back or forward, <span class="kbd">l</span> back to live, <span class="kbd">j</span> <span class="kbd">k</span> next or previous case, <span class="kbd">t</span> take case.</div><div class="note">Editor decisions live only in this open page; export them from the Audit trail.</div></div></div>
+  <div class="env"><button class="envchip" id="envchip" aria-expanded="false" aria-haspopup="true" aria-controls="pop" title="About this demo">Demo data, not real<span class="info" aria-hidden="true">i</span></button><div class="pop" id="pop"><div class="popfacts" id="honest"></div><div class="popkeys">Click the clock for time controls. Keys: <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> step back or forward, <span class="kbd">l</span> back to live, <span class="kbd">j</span> <span class="kbd">k</span> next or previous case, <span class="kbd">t</span> take case.</div><div class="note">Editor decisions live only in this open page; export them from the Audit trail.</div></div></div>
   <div class="nav" id="nav"></div>
   <div class="spacer"></div>
   <div class="seat"><span>Acting as</span><select id="seat"></select><span class="avatar" id="seatav"></span></div>
@@ -335,7 +337,7 @@ function renderHonest(){const mr=LIVE?esc(DATA.mode)+", cached":DATA.mode.starts
   <div><b>Model responses</b> ${mr}.</div>
   <div><b>Not a verdict.</b> Evidence status says what trusted sources say, never true or false.</div>${DATA.public?`
   <div><b>Independent demonstration.</b> Not affiliated with or endorsed by any news organisation or agency. Tampines is used only as a setting. The water notice, the agency and the rumour are invented.</div>`:""}`;
-  $("honestfoot").innerHTML=`${DATA.public?"<span>Independent demonstration, not affiliated with any news organisation or agency</span>":""}<span>Synthetic demo data: fictional morning, invented accounts and sources</span><span>Model responses ${mr}</span><span>Evidence status reports what trusted sources say, never true or false</span>`}
+  $("honestfoot").innerHTML=""}
 function renderMetrics(){const t=tick(), now=t.now, f=t.funnel, r=rows(), seen=X.posts.filter(p=>p.t<=now);
   const byL=ALL_LANGS.map(l=>[l,seen.filter(p=>p.lang===l).length]);
   const eb={ALERT:0,WATCH:0,LOG:0};t.cases.forEach(c=>eb[c.band]++);
@@ -589,8 +591,16 @@ $("seat").onchange=e=>{seat=e.target.value;$("seatav").textContent=initials(seat
 $("slider").oninput=e=>{stop();go(+e.target.value)};$("back").onclick=()=>{stop();go(idx-1)};$("fwd").onclick=()=>{stop();go(idx+1)};
 $("golive").onclick=()=>{manual=false;goLive()};$("clockbtn").onclick=()=>{manual=!manual;renderReplay()};
 setInterval(()=>sync(),1000);
-$("envchip").onclick=e=>{e.stopPropagation();const on=$("pop").classList.toggle("on");$("envchip").setAttribute("aria-expanded",on)};
-document.addEventListener("click",e=>{if(!e.target.closest(".env")){$("pop").classList.remove("on");$("envchip").setAttribute("aria-expanded","false")}});
+/* The chip's popover opens on hover (where there is hover), on click or tap, and on keyboard focus.
+   A click pins it open until a click elsewhere or Escape. */
+let popPinned=false;
+const setPop=on=>{$("pop").classList.toggle("on",on);$("envchip").setAttribute("aria-expanded",on)};
+$("envchip").onclick=e=>{e.stopPropagation();popPinned=!(popPinned&&$("pop").classList.contains("on"));setPop(popPinned)};
+if(matchMedia("(hover:hover)").matches){const env=$("envchip").closest(".env");
+  env.addEventListener("mouseenter",()=>setPop(true));env.addEventListener("mouseleave",()=>{if(!popPinned)setPop(false)})}
+$("envchip").addEventListener("focus",()=>{if($("envchip").matches(":focus-visible"))setPop(true)});
+$("envchip").addEventListener("blur",()=>{if(!popPinned)setPop(false)});
+document.addEventListener("click",e=>{if(!e.target.closest(".env")){popPinned=false;setPop(false)}});
 $("scrim").onclick=e=>{if(e.target.id==="scrim")$("scrim").classList.remove("on")};
 document.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=="range")return;if(e.key==="Escape")$("pop").classList.remove("on");if($("scrim").classList.contains("on")){if(e.key==="Escape")$("scrim").classList.remove("on");return}
   if(e.key==="l"||e.key==="L"){manual=false;goLive()}else if(e.key==="ArrowRight"){e.preventDefault();manual=true;stop();go(idx+1)}else if(e.key==="ArrowLeft"){e.preventDefault();manual=true;stop();go(idx-1)}
