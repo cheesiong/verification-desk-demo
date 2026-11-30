@@ -59,7 +59,7 @@ Resources:
       Handler: handler.lambda_handler
       Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
       Role: !GetAtt Role.Arn
-      Timeout: 120
+      Timeout: 180
       MemorySize: 256
       ReservedConcurrentExecutions: 2
       Environment:

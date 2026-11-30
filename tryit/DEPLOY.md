@@ -45,8 +45,12 @@ AWS budget alarm.
 
 ## Cost
 
-About US$0 while idle. About US$0.02 to 0.03 per run. Worst case at the caps,
-about US$1.50 a day, and never more than US$20 in total.
+About US$0 while idle. About US$0.03 to 0.08 per run: up to two web searches at
+US$0.01 each, the search results the model reads, and four short checking
+calls. Worst case at the caps, about US$4 a day, and never more than US$20 in
+total. The web search tool must be allowed for the workspace in the Anthropic
+Console (it is on by default). If it is off, runs still work, with a note that
+the search could not run.
 
 ## Removing it
 

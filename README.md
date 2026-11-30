@@ -49,16 +49,17 @@ Live calls follow the same rules as the design's model gateway:
 
 ## Try your own post
 
-`tryit/` is a small AWS Lambda function behind the page's "Try your own post" button. A visitor pastes a post, and optionally a source text. The function then runs the same steps on it with Claude Sonnet 5:
+`tryit/` is a small AWS Lambda function behind the page's "Try your own post" button. A visitor pastes a post. The function then runs the same steps on it with Claude Sonnet 5:
 - The model extracts the claim.
-- BM25 finds sources in the demo set and the pasted text.
-- The model quotes each source, and plain code checks each quote.
+- A live public web search looks for coverage, limited to an allow-list of Singapore news and government sites: The Straits Times, Lianhe Zaobao, Berita Harian, Tamil Murasu, The Business Times, CNA and gov.sg. This is its own step and its own call, which may use the search tool and nothing else. The model's written answer is thrown away. What is kept is the page text the search service returned word for word, with each page's title and link. Paywalled pages may give only a headline and a short extract. It is a public search, not a newsroom archive.
+- A visitor can also add a source of their own, for a page the search cannot reach or to test the engine. Demo sources are used only when they share the claim's topic words.
+- The model quotes each source in a call with no tools, and plain code checks each quote against the source text.
 - The rules set the band.
 
 It is open to anyone on the page, with these guards checked before any model call:
 - Requests accepted only from this page.
 - 10 runs per visitor and 50 runs a day.
-- A spending counter that switches it off at US$20.
+- A spending counter that switches it off at US$20. Each run costs about US$0.03 to 0.08, most of it the search results the model reads.
 
 Nothing the visitor types is stored. `tryit/DEPLOY.md` has the steps, and `tryit/teardown.sh` removes everything.
 
