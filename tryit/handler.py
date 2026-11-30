@@ -66,7 +66,7 @@ def api_key():
     if _api_key is None:
         import boto3
         p = boto3.client("ssm").get_parameter(Name=os.environ["API_KEY_PARAM"], WithDecryption=True)
-        _api_key = p["Parameter"]["Value"]
+        _api_key = p["Parameter"]["Value"].strip()
     return _api_key
 
 
@@ -172,6 +172,11 @@ class Model:
                 except (ValueError, OSError):
                     err = {}
                 self.errors.append((e.code, err.get("type", ""), (err.get("message") or "")[:200]))
+                if e.code == 401:
+                    # Read the key again on the next request, so a key saved again
+                    # in SSM is picked up without a redeploy.
+                    global _api_key
+                    _api_key = None
                 print(json.dumps({"model_error": e.code, "type": err.get("type"), "message": err.get("message")}))
                 if e.code not in (429, 500, 502, 503, 529):
                     break
