@@ -454,6 +454,10 @@ def lambda_handler(event, context, model=None):
         body = json.loads(raw)
     except (ValueError, UnicodeDecodeError):
         return respond(400, {"error": "Send JSON."})
+    if not isinstance(body, dict):
+        return respond(400, {"error": "Send JSON."})
+    if any(not isinstance(body.get(k), (str, type(None))) for k in ("post", "source", "code")):
+        return respond(400, {"error": "Send the post and source as text."})
     if not code_ok(body.get("code")):
         return respond(401, {"error": "That access code is not right."})
     post = (body.get("post") or "").strip()

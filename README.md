@@ -54,7 +54,7 @@ Live calls follow the same rules as the design's model gateway:
     python3 -m pip install -r requirements-dev.txt
     python3 -m pytest
 
-The suite has 231 tests and runs in about a second. It makes no network calls and spends nothing: a guard fails any test that tries to open a connection, and the model, the web search and the AWS counters table are replaced by scripted stand-ins. GitHub Actions runs it on Python 3.9, 3.12 and 3.13 for every push.
+The suite has 235 tests and runs in about a second. It makes no network calls and spends nothing: a guard fails any test that tries to open a connection, and the model, the web search and the AWS counters table are replaced by scripted stand-ins. GitHub Actions runs it on Python 3.9, 3.12 and 3.13 for every push.
 
 **Unit tests**
 - `test_rules.py`: harm by topic, every spread signal and level, every evidence status, and the full band table, including "false does not mean urgent".
@@ -67,8 +67,6 @@ The suite has 231 tests and runs in about a second. It makes no network calls an
 - `test_scenarios.py` replays the morning and checks each moment in "What to look for": Watch at 09:10, the alert at 09:20 and why it fired, 160 minutes of lead time, the fake notice reference, the planted quote rejected, Contradicted at 11:40, the bank rumour matched to its fact check, rents only logged, the flu batch held on Watch, and the shift review numbers. It also checks rules that must hold at every step: never more alerts than the cap, every kept quote found word for word in its source.
 - `test_tryit_scenarios.py` runs typical visitor posts end to end: a claim no source covers, the water rumour against a gov.sg page or a pasted report, a made-up quote rejected, news sites blocking the search, and an opinion set aside.
 - `test_cli.py` runs the commands above and checks that `build_page.sh` rebuilds `docs/index.html`, the live page, byte for byte. The page and the code cannot drift apart.
-
-Four tests are marked as expected failures. They record one known gap in the "Try your own post" function: a request whose JSON is not an object, or whose post is not text, gets a server error instead of a clear "bad request". It is refused before any counter or model call, so it costs nothing.
 
 ## Try your own post
 

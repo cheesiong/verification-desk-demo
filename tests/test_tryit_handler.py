@@ -65,16 +65,27 @@ def test_bad_base64_is_refused(handler):
     assert code == 400
 
 
-# Known gap found while writing these tests: a request whose JSON is not an
-# object, or whose post or source is not text, raises an error (the caller
-# gets a 500) instead of a clear 400. It is refused before any counter or
-# model call, so it costs nothing. Kept as an expected failure until fixed.
-@pytest.mark.xfail(strict=True, reason="Known gap: malformed JSON fields give a 500, not a 400")
-@pytest.mark.parametrize("body", ["[]", "\"text\"", "{\"post\": 5}", "{\"post\": \"ok\", \"source\": 5}"])
-def test_non_object_or_non_text_fields_get_a_400(handler, body):
-    (code, _), api = run_handler(handler, body=body)
-    assert code == 400
-    assert api.bodies == []
+# Found while writing these tests and fixed with cs's agreement: a request
+# whose JSON is not an object, or whose fields are not text, used to raise an
+# error (a 500). It now gets a clear 400, before any counter or model call.
+@pytest.mark.parametrize("body,msg", [
+    ("[]", "Send JSON."),
+    ("\"text\"", "Send JSON."),
+    ("null", "Send JSON."),
+    ("{\"post\": 5}", "Send the post and source as text."),
+    ("{\"post\": [\"a\"]}", "Send the post and source as text."),
+    ("{\"post\": \"ok\", \"source\": 5}", "Send the post and source as text."),
+    ("{\"post\": \"ok\", \"code\": {\"a\": 1}}", "Send the post and source as text."),
+])
+def test_non_object_or_non_text_fields_get_a_400(handler, body, msg):
+    (code, out), api = run_handler(handler, body=body)
+    assert (code, out["error"]) == (400, msg)
+    assert api.bodies == [] and handler._table.calls == 0
+
+
+def test_null_source_and_code_are_accepted(handler):
+    (code, _), _ = run_handler(handler, body={**POST, "source": None, "code": None})
+    assert code == 200
 
 
 # Access code ----------------------------------------------------------------
